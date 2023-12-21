@@ -13,16 +13,13 @@ public class BootLoaderNode : SimulationNode
         {
             return;
         }
-        
-        switch (message.MessageType)
+
+        if (message.MessageType == BiDiBMessage.MSG_SYS_GET_MAGIC)
         {
-            case BiDiBMessage.MSG_SYS_GET_MAGIC:
-            {
-                addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_SYS_MAGIC, message.SequenceNumber, 0x0D, 0xB0));
-                return;
-            }
+            addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_SYS_MAGIC, message.SequenceNumber, 0x0D, 0xB0));
+            return;
         }
-        
+
         base.OnHandleMessage(message, addResponse);
     }
 }

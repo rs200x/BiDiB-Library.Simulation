@@ -18,7 +18,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
     <Folder Include="Controllers\" />
     <Folder Include="Services\" />
     <None Include="bidib_logo.png" Pack="true" PackagePath="\" />

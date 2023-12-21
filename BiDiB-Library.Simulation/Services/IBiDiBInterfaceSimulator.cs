@@ -1,19 +1,17 @@
 ﻿using System;
+using org.bidib.Net.Simulation.Models.Definition;
 
-namespace org.bidib.Net.Simulation.Services
+namespace org.bidib.Net.Simulation.Services;
+
+public interface IBiDiBInterfaceSimulator : IDisposable
 {
-    public interface IBiDiBInterfaceSimulator : IDisposable
-    {
-        string SimulationFilePath { get; }
+    void ProcessMessage(byte[] messageBytes);
 
-        void ProcessMessage(byte[] messageBytes);
+    void Load(SimulationDefinition simulationDefinition);
 
-        void Load(string simulationFilePath);
+    void Start();
 
-        void Start();
+    void Stop();
 
-        void Stop();
-
-        Action<byte[]> DataReceived { get; set; }
-    }
+    Action<byte[]> DataReceived { get; set; }
 }

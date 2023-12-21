@@ -1,10 +1,11 @@
 ﻿using System;
+using System.Runtime.Serialization;
 using System.Xml.Serialization;
 using org.bidib.Net.Core.Models;
 
-namespace org.bidib.Net.Simulation.Models.Definition
-{
-    [Serializable]
-    [XmlType(TypeName = "ServoPortType", Namespace = Namespaces.SimulationNamespaceUrl)]
-    public class ServoPort : Port { }
-}
+namespace org.bidib.Net.Simulation.Models.Definition;
+
+[Serializable]
+[XmlType(TypeName = "ServoPortType", Namespace = Namespaces.SimulationNamespaceUrl)]
+[DataContract]
+public class ServoPort : Port { }

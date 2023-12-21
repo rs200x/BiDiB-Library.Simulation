@@ -3,39 +3,41 @@ using Microsoft.Extensions.Logging;
 using org.bidib.Net.Core.Controllers.Interfaces;
 using org.bidib.Net.Core.Enumerations;
 using org.bidib.Net.Core.Message;
-using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Simulation.Services;
 
-namespace org.bidib.Net.Simulation.Controllers
+namespace org.bidib.Net.Simulation.Controllers;
+
+[Export(typeof(IConnectionControllerFactory))]
+[PartCreationPolicy(CreationPolicy.NonShared)]
+public class ConnectionControllerFactory : IConnectionControllerFactory
 {
-    [Export(typeof(IConnectionControllerFactory))]
-    [PartCreationPolicy(CreationPolicy.NonShared)]
-    public class ConnectionControllerFactory : IConnectionControllerFactory
+    private readonly IBiDiBMessageExtractor messageExtractor;
+    private readonly ISimulationNodeFactory simulationNodeFactory;
+    private readonly ISimulationFileLoader simulationFileLoader;
+    private readonly ILoggerFactory loggerFactory;
+
+    [ImportingConstructor]
+    public ConnectionControllerFactory(
+        IBiDiBMessageExtractor messageExtractor, 
+        ISimulationNodeFactory simulationNodeFactory, 
+        ISimulationFileLoader simulationFileLoader,
+        ILoggerFactory loggerFactory)
     {
-        private readonly IXmlService xmlService;
-        private readonly IBiDiBMessageExtractor messageExtractor;
-        private readonly ISimulationNodeFactory simulationNodeFactory;
-        private readonly ILoggerFactory loggerFactory;
+        this.messageExtractor = messageExtractor;
+        this.simulationNodeFactory = simulationNodeFactory;
+        this.simulationFileLoader = simulationFileLoader;
+        this.loggerFactory = loggerFactory;
+    }
 
-        [ImportingConstructor]
-        public ConnectionControllerFactory(IXmlService xmlService, IBiDiBMessageExtractor messageExtractor, ISimulationNodeFactory simulationNodeFactory, ILoggerFactory loggerFactory)
-        {
-            this.xmlService = xmlService;
-            this.messageExtractor = messageExtractor;
-            this.simulationNodeFactory = simulationNodeFactory;
-            this.loggerFactory = loggerFactory;
-        }
+    /// <inheritdoc />
+    public InterfaceConnectionType ConnectionType => InterfaceConnectionType.SerialSimulation;
 
-        /// <inheritdoc />
-        public InterfaceConnectionType ConnectionType => InterfaceConnectionType.SerialSimulation;
+    /// <inheritdoc />
+    public IConnectionController GetController(IConnectionConfig connectionConfig)
+    {
+        var controller = new SimulationController(messageExtractor, simulationNodeFactory, simulationFileLoader, loggerFactory);
+        controller.Initialize(connectionConfig as ISimulationConfig);
 
-        /// <inheritdoc />
-        public IConnectionController GetController(IConnectionConfig connectionConfig)
-        {
-            var controller = new SimulationController(xmlService, messageExtractor, simulationNodeFactory, loggerFactory);
-            controller.Initialize(connectionConfig as ISimulationConfig);
-
-            return controller;
-        }
+        return controller;
     }
 }

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<simulation xmlns="http://www.bidib.org/jbidibc/simulation/nodes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bidib.org/jbidibc/simulation/nodes /xsd/simulation.xsd">
+	<master uniqueId="DA000D6800FFFF" className="org.bidib.wizard.simulation.GBMboostMasterSimulator" address="0" userName="Master" softwareVersion="2.07.00" protocolVersion="0.7">
+		<Features>
+			<feature type="FEATURE_STRING_SIZE" value="24"/>
+			<feature type="FEATURE_FW_UPDATE_MODE" value="0"/>
+		</Features>
+		<subNodes>
+			<node xsi:type="HubType" uniqueId="45000D8D000AEB" className="org.bidib.jbidibc.simulation.nodes.DefaultNodeSimulator" address="2" autoAddFeature="true" userName="Test" softwareVersion="2.0.7" >
+			<CVs>
+                    <cv number="437" value="8"/>
+                    <cv number="440" value="9"/>
+
+                </CVs>
+				<Features>
+                    <feature type="FEATURE_CTRL_PORT_FLAT_MODEL" value="40"/>
+                </Features>
+				<subNodes>
+					<node uniqueId="4000FFA1FFF001" className="org.bidib.jbidibc.simulation.nodes.DefaultNodeSimulator" address="4" userName="ChildNode" protocolVersion="0.7" >
+					 <Features>
+                    <feature type="FEATURE_CTRL_MAC_START_MAN" value="10" />
+                    <feature type="FEATURE_CTRL_MAC_START_DCC" value="20" />
+                </Features>
+					</node>
+				</subNodes>
+			</node>
+			<node uniqueId="04003E97000493" className="org.bidib.jbidibc.simulation.nodes.DefaultNodeSimulator" address="4" autoAddFeature="true" productName="MultiDecoder" userName="Multimops links" protocolVersion="0.7" >
+				<BACKLIGHT count="6" offset="20">
+					<port portId="0" dmxMapping="0" dimSlopeUp="3" dimSlopeDown="6" />
+					<port portId="1" dmxMapping="2" dimSlopeUp="5" dimSlopeDown="8" />
+				</BACKLIGHT>
+				 <LPORT count="4">
+                    <port portId="2" dmxMapping="0" intensityOff="20" intensityOn="240" dimSlopeUp="3" dimSlopeDown="6" rgbValue="FF0000"/>
+                    <port portId="3" dmxMapping="2" intensityOff="23" intensityOn="243" dimSlopeUp="5" dimSlopeDown="8" transitionTime="30" />
+				</LPORT>
+				<SPORT count="3"/>
+                <INPUT count="4"/>
+                <SERVO count="5"/>
+                <SOUND count="6"/>
+                <MOTOR count="7"/>
+				<DmxChannels count="8">
+                    <channel channelId="1" initialState="3"/>
+                    <channel channelId="2" initialState="50"/>
+                </DmxChannels>
+			</node>
+		</subNodes>
+	</master>
+</simulation>

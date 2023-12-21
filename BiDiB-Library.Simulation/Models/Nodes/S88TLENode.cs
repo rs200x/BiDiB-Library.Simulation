@@ -3,30 +3,29 @@ using org.bidib.Net.Core;
 using org.bidib.Net.Core.Message;
 using org.bidib.Net.Core.Models.Messages.Input;
 
-namespace org.bidib.Net.Simulation.Models.Nodes
+namespace org.bidib.Net.Simulation.Models.Nodes;
+
+public class S88TleNode : SimulationNode
 {
-    public class S88TleNode : SimulationNode
+    protected override void PrepareFeatures()
     {
-        protected override void PrepareFeatures()
+        base.PrepareFeatures();
+
+        AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SIZE, 128);
+        AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_ON, 1);
+        AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SECACK_AVAILABLE, 1);
+        AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SECACK_ON, 0);
+    }
+
+    protected override void OnHandleMessage(BiDiBInputMessage message, Action<byte[]> addResponse)
+    {
+        base.OnHandleMessage(message, addResponse);
+        if (message == null) { return; }
+
+        if (message.MessageType == BiDiBMessage.MSG_BM_GET_RANGE)
         {
-            base.PrepareFeatures();
-
-            AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SIZE, 128);
-            AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_ON, 1);
-            AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SECACK_AVAILABLE, 1);
-            AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SECACK_ON, 0);
-        }
-
-        protected override void OnHandleMessage(BiDiBInputMessage message, Action<byte[]> addResponse)
-        {
-            base.OnHandleMessage(message, addResponse);
-            if (message == null) { return; }
-
-            if (message.MessageType == BiDiBMessage.MSG_BM_GET_RANGE)
-            {
-                AddResponse(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_MULTIPLE,
-                    LastSequenceNumber++, 0, 128, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255));
-            }
+            AddResponse(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_MULTIPLE,
+                LastSequenceNumber++, 0, 128, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255));
         }
     }
 }
