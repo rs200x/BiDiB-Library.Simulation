@@ -77,8 +77,6 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         }
     }
 
-
-
     public void Start()
     {
         isActive = true;
@@ -153,7 +151,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
             }
 
             var node = nodes[inputMessage.Address.GetArrayValue()];
-            node.HandleMessage(inputMessage, EnqueueResponse);
+            node.HandleMessage(inputMessage);
         }
     }
 

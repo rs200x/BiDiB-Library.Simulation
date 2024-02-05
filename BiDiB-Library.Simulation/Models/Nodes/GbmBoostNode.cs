@@ -55,11 +55,11 @@ public class GbmBoostNode : SimulationNode
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_TIMESTAMP_ON, 1);
     }
 
-    protected override void OnHandleMessage(BiDiBInputMessage message, Action<byte[]> addResponse)
+    protected override void OnHandleMessage(BiDiBInputMessage message)
     {
-        base.OnHandleMessage(message, addResponse);
+        base.OnHandleMessage(message);
 
-        if (message == null || addResponse == null)
+        if (message == null || AddResponse == null)
         {
             return;
         }
@@ -69,11 +69,11 @@ public class GbmBoostNode : SimulationNode
             case BiDiBMessage.MSG_BOOST_ON:
             {
                 BoosterState = BoosterState.BIDIB_BST_STATE_ON;
-                addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
                     message.SequenceNumber, (byte) BoosterState.BIDIB_BST_STATE_ON));
                 if (message.MessageParameters[0] == 0)
                 {
-                    ForwardToChildren(message, addResponse);
+                    ForwardToChildren(message);
                 }
 
                 break;
@@ -82,11 +82,11 @@ public class GbmBoostNode : SimulationNode
             case BiDiBMessage.MSG_BOOST_OFF:
             {
                 BoosterState = BoosterState.BIDIB_BST_STATE_OFF;
-                addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
                     message.SequenceNumber, (byte) BoosterState.BIDIB_BST_STATE_OFF));
                 if (message.MessageParameters[0] == 0)
                 {
-                    ForwardToChildren(message, addResponse);
+                    ForwardToChildren(message);
                 }
 
                 break;
@@ -94,7 +94,7 @@ public class GbmBoostNode : SimulationNode
 
             case BiDiBMessage.MSG_BOOST_QUERY:
             {
-                addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
                     message.SequenceNumber, (byte) BoosterState.BIDIB_BST_STATE_OFF));
                 break;
             }
@@ -103,6 +103,12 @@ public class GbmBoostNode : SimulationNode
                 HandleCommandStationProgrammingMessageAsync(message).ConfigureAwait(false);
                 break;
             }
+            case BiDiBMessage.MSG_BM_GET_CONFIDENCE:
+            {
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_CONFIDENCE,
+                    message.SequenceNumber, 0, 0, 0));
+                 break;
+             }
             //case BiDiBMessage.MSG_CS_POM:
             //    {
             //        HandleCommandStationProgrammingOnMainMessageAsync(message).ConfigureAwait(false);

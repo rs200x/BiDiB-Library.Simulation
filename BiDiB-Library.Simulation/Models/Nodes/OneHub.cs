@@ -1,4 +1,4 @@
-﻿using System;
+﻿
 using org.bidib.Net.Core;
 using org.bidib.Net.Core.Models.Messages.Input;
 
@@ -6,11 +6,11 @@ namespace org.bidib.Net.Simulation.Models.Nodes;
 
 public class OneHub : SimulationNode
 {
-    protected override void OnHandleMessage(BiDiBInputMessage message, Action<byte[]> addResponse)
+    protected override void OnHandleMessage(BiDiBInputMessage message)
     {
-        base.OnHandleMessage(message, addResponse);
+        base.OnHandleMessage(message);
 
-        if (message == null || addResponse == null)
+        if (message == null || AddResponse == null)
         {
             return;
         }
@@ -20,7 +20,7 @@ public class OneHub : SimulationNode
             case BiDiBMessage.MSG_SYS_ENABLE:
             case BiDiBMessage.MSG_SYS_DISABLE:
             {
-                ForwardToChildren(message, addResponse);
+                ForwardToChildren(message);
                 break;
             }
 
@@ -29,7 +29,7 @@ public class OneHub : SimulationNode
             {
                 if (message.MessageParameters[0] == 0)
                 {
-                    ForwardToChildren(message, addResponse);
+                    ForwardToChildren(message);
                 }
                 break;
             }

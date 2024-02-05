@@ -13,6 +13,7 @@ trigger:
       - bug/*
       - releases/*
       - development
+      - simDev
 
 pool:
   vmImage: "windows-2022"
@@ -43,7 +44,6 @@ steps:
       msbuildArgs: "/p:DeployOnBuild=true /p:DeployTarget=Package;CreatePackageOnPublish=true"
 
   - task: VSTest@2
-    enabled: false
     continueOnError: false
     inputs:
       testSelector: "testAssemblies"

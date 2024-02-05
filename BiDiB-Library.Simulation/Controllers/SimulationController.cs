@@ -63,7 +63,7 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
     {
         var realMessage = new byte[byteCount];
         Array.Copy(messageBytes, 0, realMessage, 0, byteCount);
-        rawLogger.LogInformation(">>> {Data}",realMessage.GetDataString());
+        rawLogger.LogInformation(">>> si - {Data}",realMessage.GetDataString());
         interfaceSimulator.ProcessMessage(realMessage);
         return true;
     }
@@ -90,7 +90,7 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
 
     private void HandleDataReceived(byte[] messageBytes)
     {
-        rawLogger.LogInformation("<<< {Data}",messageBytes.GetDataString());
+        rawLogger.LogInformation("<<< si - {Data}",messageBytes.GetDataString());
         ProcessReceivedData?.Invoke(messageBytes);
     }
 

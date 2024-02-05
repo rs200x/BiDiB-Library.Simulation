@@ -48,7 +48,6 @@ steps:
       msbuildArgs: "/p:DeployOnBuild=true /p:DeployTarget=Package;CreatePackageOnPublish=true"
 
   - task: VSTest@2
-    enabled: false
     continueOnError: true
     inputs:
       testSelector: "testAssemblies"

@@ -74,11 +74,11 @@ public class GbmBoostMaster : GbmBoostNode
         AddOrUpdateFeature(BiDiBFeature.FEATURE_GEN_EXT_AVAILABLE, 1);
     }
 
-    protected override void OnHandleMessage(BiDiBInputMessage message, Action<byte[]> addResponse)
+    protected override void OnHandleMessage(BiDiBInputMessage message)
     {
-        base.OnHandleMessage(message, addResponse);
+        base.OnHandleMessage(message);
 
-        if (message == null || addResponse == null)
+        if (message == null || AddResponse == null)
         {
             return;
         }
@@ -90,7 +90,7 @@ public class GbmBoostMaster : GbmBoostNode
                 byte[] ackParameters = new byte[6];
                 Array.Copy(message.MessageParameters, 0, ackParameters, 0, 5);
                 ackParameters[5] = 1;
-                addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_POM_ACK, message.SequenceNumber, ackParameters));
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_POM_ACK, message.SequenceNumber, ackParameters));
 
                 byte[] bmCvParameters = new byte[5];
                 ushort address = ByteUtils.GetDecoderAddress(message.MessageParameters[0], message.MessageParameters[1]);
@@ -123,7 +123,7 @@ public class GbmBoostMaster : GbmBoostNode
                 bmCvParameters[4] = locoCvData[address].First(x => x.Number == cvNumber).Value;
 
                 Task.Delay(50).Wait();
-                addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
                 //Task.Delay(50).Wait();
                 //bmCvParameters[4] += 1;
                 //addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));

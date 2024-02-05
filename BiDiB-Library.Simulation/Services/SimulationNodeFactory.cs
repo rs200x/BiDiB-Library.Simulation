@@ -29,28 +29,13 @@ public class SimulationNodeFactory : ISimulationNodeFactory
             return null;
         }
 
-        SimulationNode simNode;
-            
-        switch (node.ProductId)
+        var simNode = node.ManufacturerId switch
         {
-            case 110:
-            case 111:
-            case 112: 
-            case 119: 
-            case 125: 
-            case 131: 
-            case 147: { simNode = new BootLoaderNode(); break; }
-            case 103: { simNode = new GbmBoostNode(); break; }
-            case 104:
-            case 132: { simNode = new GbmBoostMaster(); break; }
-            case 114: { simNode = new OneHub(); break; }
-            case 117 when node.ManufacturerId == 251: { simNode = new ReadyBoostNode(); break; }
-            case 120: { simNode = new StepControl(); break; }
-            case 124: { simNode = new S88TleNode(); break; }
-            case 32770:
-            case 302 when node.ManufacturerId == 251: { simNode = new RfBasisNode(); break; }
-            default: { simNode = new SimulationNode(); break; }
-        }
+            13 => GetOpenDccNode(node),
+            62 => GetTamsNode(node),
+            251 => GetFichtelbahnNode(node),
+            _ => new SimulationNode()
+        };
 
         simNode.Address = node.GetAddress();
         simNode.UniqueId = node.UniqueIdLong;
@@ -65,6 +50,52 @@ public class SimulationNodeFactory : ISimulationNodeFactory
 
         simNode.Start();
         return simNode;
+    }
+
+    private static SimulationNode GetOpenDccNode(Node node)
+    {
+        switch (node.ProductId)
+        {
+            case 110:
+            case 111:
+            case 112:
+            case 119:
+            case 125:
+            case 131:
+            case 147: return new BootLoaderNode();
+            case 103: return new GbmBoostNode();
+            case 104:
+            case 132: return new GbmBoostMaster();
+            case 114: return new OneHub();
+
+            case 120:
+            {
+                return new StepControl();
+            }
+            case 124:
+            {
+                return new S88TleNode();
+            }
+            case 32770: return new RfBasisNode();
+            default: return new SimulationNode();
+        }
+    }
+    
+    private static SimulationNode GetTamsNode(Node node)
+    {
+        return node.ProductId == 1 
+            ? new BootLoaderNode() 
+            : new SimulationNode();
+    }
+    
+    private static SimulationNode GetFichtelbahnNode(Node node)
+    {
+        return node.ProductId switch
+        {
+            117 => new ReadyBoostNode(),
+            302 => new RfBasisNode(),
+            _ => new SimulationNode()
+        };
     }
 
     private void SetFeatureValues(Net.Core.Models.BiDiB.Node simNode, Node node)
@@ -87,10 +118,11 @@ public class SimulationNodeFactory : ISimulationNodeFactory
                     feature = new Feature { FeatureId = (byte)featureType };
                     features.Add(feature);
                 }
+
                 feature.Value = Convert.ToByte(featureDef.Value);
             }
         }
 
-        simNode.Features = features.ToArray();
+        simNode.Features = [..features];
     }
 }

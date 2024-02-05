@@ -1,5 +1,4 @@
-﻿using System;
-using org.bidib.Net.Core;
+﻿using org.bidib.Net.Core;
 using org.bidib.Net.Core.Message;
 using org.bidib.Net.Core.Models.Messages.Input;
 
@@ -17,9 +16,9 @@ public class S88TleNode : SimulationNode
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_SECACK_ON, 0);
     }
 
-    protected override void OnHandleMessage(BiDiBInputMessage message, Action<byte[]> addResponse)
+    protected override void OnHandleMessage(BiDiBInputMessage message)
     {
-        base.OnHandleMessage(message, addResponse);
+        base.OnHandleMessage(message);
         if (message == null) { return; }
 
         if (message.MessageType == BiDiBMessage.MSG_BM_GET_RANGE)
