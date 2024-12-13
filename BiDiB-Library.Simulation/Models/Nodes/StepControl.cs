@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using org.bidib.Net.Core.Enumerations;
+using org.bidib.Net.Core.Models.BiDiB;
 
 namespace org.bidib.Net.Simulation.Models.Nodes;
 
@@ -32,14 +34,58 @@ public class StepControl : SimulationNode
         currentAngle = 0;
         currentPosition = 0;
 
-        AccessoryAspects.Add(0, 1);
-        AccessoryAspects.Add(1, 1);
-        AccessoryAspects.Add(2, 0);
-        AccessoryAspects.Add(3, 255);
-        AccessoryAspects.Add(4, 255);
-        AccessoryAspects.Add(5, 255);
-
         SetSampleValues();
+    }
+
+    public override void SetAccessories()
+    {
+        var accessories = new List<Accessory>
+        {
+            new()
+            {
+                Number = 0,
+                ExecutionState = AccessoryExecutionState.Idle,
+                ActiveAspect = 1,
+                Aspects = [new Aspect { Number = 0 }, new Aspect { Number = 1 }]
+            },
+            new()
+            {
+                Number = 1,
+                ExecutionState = AccessoryExecutionState.Idle,
+                ActiveAspect = 1,
+                Aspects = [new Aspect { Number = 0 }, new Aspect { Number = 1 }]
+            },
+            new()
+            {
+                Number = 2,
+                ExecutionState = AccessoryExecutionState.Idle,
+                ActiveAspect = 0,
+                Aspects = [new Aspect { Number = 0 }, new Aspect { Number = 1 }]
+            },
+            new()
+            {
+                Number = 3,
+                ExecutionState = AccessoryExecutionState.Unknown,
+                ActiveAspect = 255,
+                Aspects = []
+            },
+            new()
+            {
+                Number = 4,
+                ExecutionState = AccessoryExecutionState.Unknown,
+                ActiveAspect = 255,
+                Aspects = []
+            },
+            new()
+            {
+                Number = 5,
+                ExecutionState = AccessoryExecutionState.Unknown,
+                ActiveAspect = 255,
+                Aspects = []
+            }
+        };
+
+        Accessories = accessories.ToArray();
     }
 
     protected override void OnHandleVendorGet(string cvName)
@@ -84,11 +130,11 @@ public class StepControl : SimulationNode
         CvValues[cvName] = cvValue;
     }
 
-    protected override void OnAccessorySet(byte accessory, byte aspect, ICollection<byte> parameters)
+    protected override void OnAccessorySet(Accessory accessory, byte aspect, ICollection<byte> parameters)
     {
         base.OnAccessorySet(accessory, aspect, parameters);
 
-        if (accessory == 0)
+        if (accessory.Number == 0)
         {
             Tuple<bool, uint> turnout = turnouts[aspect];
             targetPosition = turnout.Item2;
@@ -100,11 +146,11 @@ public class StepControl : SimulationNode
         parameters.Add(targetAngle);
     }
 
-    protected override void OnAccessoryGet(byte accessory, ICollection<byte> parameters)
+    protected override void OnAccessoryGet(Accessory accessory, ICollection<byte> parameters)
     {
         base.OnAccessoryGet(accessory, parameters);
 
-        if (accessory != 0 || currentAngle == targetAngle) { return; }
+        if (accessory.Number != 0 || currentAngle == targetAngle) { return; }
 
         int gap = Math.Abs(currentAngle - targetAngle);
 

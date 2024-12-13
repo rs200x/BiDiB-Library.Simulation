@@ -5,23 +5,18 @@ using System.Linq;
 using Microsoft.Extensions.Logging;
 using org.bidib.Net.Core;
 using org.bidib.Net.Core.Models.BiDiB;
+using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Simulation.Models.Nodes;
 using Node = org.bidib.Net.Simulation.Models.Definition.Node;
+using Port = org.bidib.Net.Core.Models.BiDiB.Port;
 
 namespace org.bidib.Net.Simulation.Services;
 
 [Export(typeof(ISimulationNodeFactory))]
 [PartCreationPolicy(CreationPolicy.Shared)]
-public class SimulationNodeFactory : ISimulationNodeFactory
+[method: ImportingConstructor]
+public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISimulationNodeFactory
 {
-    private readonly ILogger<SimulationNodeFactory> logger;
-
-    [ImportingConstructor]
-    public SimulationNodeFactory(ILogger<SimulationNodeFactory> logger)
-    {
-        this.logger = logger;
-    }
-
     public SimulationNode Create(Node node, Action<byte[]> addResponse)
     {
         if (node == null)
@@ -47,6 +42,10 @@ public class SimulationNodeFactory : ISimulationNodeFactory
         simNode.Initialize(addResponse);
 
         SetFeatureValues(simNode, node);
+        SetPorts(simNode, node);
+        SetMacros(simNode);
+        simNode.SetAccessories();
+
 
         simNode.Start();
         return simNode;
@@ -69,25 +68,29 @@ public class SimulationNodeFactory : ISimulationNodeFactory
             case 114: return new OneHub();
 
             case 120:
-            {
-                return new StepControl();
-            }
+                {
+                    return new StepControl();
+                }
             case 124:
-            {
-                return new S88TleNode();
-            }
+                {
+                    return new S88TleNode();
+                }
             case 32770: return new RfBasisNode();
             default: return new SimulationNode();
         }
     }
-    
+
     private static SimulationNode GetTamsNode(Node node)
     {
-        return node.ProductId == 1 
-            ? new BootLoaderNode() 
-            : new SimulationNode();
+        switch (node.ProductId)
+        {
+            case 1: return new BootLoaderNode();
+            case 146: return new GbmBoostNode();
+            case 160: return new GbmBoostMaster();
+            default: return new SimulationNode();
+        }
     }
-    
+
     private static SimulationNode GetFichtelbahnNode(Node node)
     {
         return node.ProductId switch
@@ -100,7 +103,7 @@ public class SimulationNodeFactory : ISimulationNodeFactory
 
     private void SetFeatureValues(Net.Core.Models.BiDiB.Node simNode, Node node)
     {
-        var features = simNode.Features?.ToList() ?? new List<Feature>();
+        var features = simNode.Features?.ToList() ?? [];
 
         if (node.Features != null)
         {
@@ -123,6 +126,47 @@ public class SimulationNodeFactory : ISimulationNodeFactory
             }
         }
 
-        simNode.Features = [..features];
+        simNode.Features = [.. features];
+    }
+
+    private static void SetPorts(Net.Core.Models.BiDiB.Node simNode, Node node)
+    {
+        var ports = new List<Port>();
+        var portNumber = 0;
+        if (node.LightPorts != null)
+        {
+            for (int i = 0; i < node.LightPorts.Count; i++)
+            {
+                ports.Add(new OutputLight { Number = portNumber++ });
+            }
+        }
+
+        simNode.Ports = ports.ToArray();
+    }
+
+    private static void SetMacros(Net.Core.Models.BiDiB.Node simNode)
+    {
+        var macroFeature = simNode.GetFeature(BiDiBFeature.FEATURE_CTRL_MAC_COUNT);
+
+        if (macroFeature == null)
+        {
+            return;
+        }
+
+        var macros = new List<Macro>();
+        for (int i = 0; i < macroFeature.Value; i++)
+        {
+            macros.Add(new Macro
+            {
+                Number = i,
+                MacroParameters = [
+                    new MacroParameterSlowdown { Speed = 1 },
+                    new MacroParameterRepeat { Repetitions = 1 },
+                    new MacroParameterClockStart ()
+                ]
+            });
+        }
+
+        simNode.Macros = macros.ToArray();
     }
 }
