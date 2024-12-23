@@ -1,43 +1,49 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <AssemblyName>org.bidib.Net.Simulation</AssemblyName>
-    <RootNamespace>org.bidib.Net.Simulation</RootNamespace>
-    <TargetFramework>net6.0</TargetFramework>
-    <LangVersion>latest</LangVersion>
-    <BclBuildImported>Ignore</BclBuildImported>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Title>BiDiB-Library.Simulation</Title>
-    <Authors>Robert Kölz</Authors>
-    <Description>BiDiB-Library extension for node simulation</Description>
-    <Copyright>bidib.org</Copyright>
-    <Company>bidib.org</Company>
-    <PackageIcon>bidib_logo.png</PackageIcon>
-    <Product>BiDiB-Library - Simulation Extension</Product>
-    <PackageId>org.bidib.net.simulation</PackageId>
-  </PropertyGroup>
+	<PropertyGroup>
+		<AssemblyName>org.bidib.Net.Simulation</AssemblyName>
+		<RootNamespace>org.bidib.Net.Simulation</RootNamespace>
+		<TargetFramework>net6.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<BclBuildImported>Ignore</BclBuildImported>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<Title>BiDiB-Library.Simulation</Title>
+		<Authors>Robert Kölz</Authors>
+		<Description>BiDiB-Library extension for node simulation</Description>
+		<Copyright>bidib.org</Copyright>
+		<Company>bidib.org</Company>
+		<PackageIcon>bidib_logo.png</PackageIcon>
+		<Product>BiDiB-Library - Simulation Extension</Product>
+		<PackageId>org.bidib.net.simulation</PackageId>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageReadmeFile>readme.md</PackageReadmeFile>
+		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+		<SonarQubeTestProject>False</SonarQubeTestProject>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-    <Folder Include="Services\" />
-    <None Include="bidib_logo.png" Pack="true" PackagePath="\" />
-  </ItemGroup>
+	<ItemGroup>
+		<Folder Include="Controllers\" />
+		<Folder Include="Services\" />
+		<None Include="bidib_logo.png" Pack="true" PackagePath="\" />
+		<None Include="readme.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.ComponentModel.Composition" Version="8.0.0" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="System.ComponentModel.Composition" Version="8.0.0" />
+	</ItemGroup>
 
-  <Choose>
-    <When Condition="'$(Configuration)'=='Debug' ">
-      <ItemGroup>
-        <ProjectReference Include="..\..\Core\BiDiB-Library.Core\BiDiB-Library.Core.csproj" />
-      </ItemGroup>
-    </When>
-    <When Condition="'$(Configuration)'=='Release' ">
-      <ItemGroup>
-        <PackageReference Include="org.bidib.Net.Core" Version="1.0.6" />
-      </ItemGroup>
-    </When>
-  </Choose>
+	<Choose>
+		<When Condition="'$(Configuration)'=='Debug' ">
+			<ItemGroup>
+				<ProjectReference Include="..\..\Core\BiDiB-Library.Core\BiDiB-Library.Core.csproj" />
+			</ItemGroup>
+		</When>
+		<When Condition="'$(Configuration)'=='Release' ">
+			<ItemGroup>
+				<PackageReference Include="org.bidib.Net.Core" Version="1.0.6" />
+			</ItemGroup>
+		</When>
+	</Choose>
 
 </Project>
