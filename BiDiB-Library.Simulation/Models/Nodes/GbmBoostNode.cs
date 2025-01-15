@@ -41,7 +41,7 @@ public class GbmBoostNode : SimulationNode
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_ISTSPEED_INTERVAL, 10);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_CV_AVAILABLE, 1);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BM_CV_ON, 1);
-        AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_CUTOUT_AVAIALABLE, 1);
+        AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_CUTOUT_AVAILABLE, 1);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_CUTOUT_ON, 1);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_TURNOFF_TIME, 8);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_INRUSH_TURNOFF_TIME, 30);
@@ -136,7 +136,19 @@ public class GbmBoostNode : SimulationNode
 
     private async Task HandleCommandStationProgrammingMessageAsync(BiDiBInputMessage message)
     {
-        var parameters = new byte[]
+        var startParameters = new byte[]
+        {
+            (byte) CommandStationProgState.BIDIB_CS_PROG_START,
+            200,
+            message.MessageParameters[1],
+            message.MessageParameters[2],
+            0
+        };
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_CS_PROG_STATE,
+            message.SequenceNumber, startParameters));
+
+        await Task.Delay(500).ConfigureAwait(false);
+        var okayParameters = new byte[]
         {
             (byte) CommandStationProgState.BIDIB_CS_PROG_OKAY,
             0,
@@ -144,9 +156,8 @@ public class GbmBoostNode : SimulationNode
             message.MessageParameters[2],
             Convert.ToByte(StaticRandom.Instance.Next(0, 255))
         };
-        await Task.Delay(500).ConfigureAwait(false);
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_CS_PROG_STATE,
-            message.SequenceNumber, parameters));
+            message.SequenceNumber, okayParameters));
     }
 
     protected override void OnTriggerValueChange()

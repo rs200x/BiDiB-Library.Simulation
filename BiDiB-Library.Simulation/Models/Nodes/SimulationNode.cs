@@ -508,7 +508,7 @@ public class SimulationNode : Node, IDisposable
 
     protected virtual void OnAccessoryGet(Accessory accessory, ICollection<byte> parameters)
     { }
-
+    
     private void HandleAccessoryPara(BiDiBInputMessage message)
     {
         var accessory = Array.Find(Accessories, x => x.Number == message.MessageParameters[0]);
@@ -642,7 +642,7 @@ public class SimulationNode : Node, IDisposable
         }
     }
 
-    protected void NotifyDccStateToChildren(CommandStationState state)
+    private void NotifyDccStateToChildren(CommandStationState state)
     {
         foreach (var node in Children)
         {
@@ -650,7 +650,7 @@ public class SimulationNode : Node, IDisposable
         }
     }
 
-    protected void SetDccState(CommandStationState state)
+    private void SetDccState(CommandStationState state)
     {
         DccState = state;
         NotifyDccStateToChildren(state);

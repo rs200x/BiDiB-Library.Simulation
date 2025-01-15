@@ -26,7 +26,7 @@ public class ReadyBoostNode : GbmBoostNode
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_AMPERE_ADJUSTABLE, 1);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_INHIBIT_AUTOSTART, 0);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_CUTOUT_ON, 1);
-        AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_CUTOUT_AVAIALABLE, 1);
+        AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_CUTOUT_AVAILABLE, 1);
 
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_INHIBIT_LOCAL_ONOFF, 0);
         AddOrUpdateFeature(BiDiBFeature.FEATURE_BST_TURNOFF_TIME, 30);

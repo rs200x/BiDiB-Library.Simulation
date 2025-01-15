@@ -123,6 +123,16 @@ public class GbmBoostMaster : GbmBoostNode
                 bmCvParameters[4] = locoCvData[address].First(x => x.Number == cvNumber).Value;
 
                 Task.Delay(50).Wait();
+                bmCvParameters[4] = 0;
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2,1], BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
+                Task.Delay(50).Wait();
+                bmCvParameters[4] = 50;
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2,2], BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
+                Task.Delay(50).Wait();
+                bmCvParameters[4] = 0;
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2,1], BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
+                Task.Delay(50).Wait();
+                bmCvParameters[4] = locoCvData[address].First(x => x.Number == cvNumber).Value;
                 AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
                 //Task.Delay(50).Wait();
                 //bmCvParameters[4] += 1;
