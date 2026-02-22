@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<AssemblyName>org.bidib.Net.Simulation</AssemblyName>
 		<RootNamespace>org.bidib.Net.Simulation</RootNamespace>
-		<TargetFramework>net6.0</TargetFramework>
+		<TargetFramework>net8.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
 		<BclBuildImported>Ignore</BclBuildImported>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -24,13 +24,12 @@
 
 	<ItemGroup>
 		<Folder Include="Controllers\" />
-		<Folder Include="Services\" />
 		<None Include="bidib_logo.png" Pack="true" PackagePath="\" />
 		<None Include="readme.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="System.ComponentModel.Composition" Version="8.0.0" />
+		<PackageReference Include="System.ComponentModel.Composition" Version="9.0.8" />
 	</ItemGroup>
 
 	<Choose>
@@ -41,7 +40,7 @@
 		</When>
 		<When Condition="'$(Configuration)'=='Release' ">
 			<ItemGroup>
-				<PackageReference Include="org.bidib.Net.Core" Version="1.0.7" />
+				<PackageReference Include="org.bidib.Net.Core" Version="1.1.1" />
 			</ItemGroup>
 		</When>
 	</Choose>

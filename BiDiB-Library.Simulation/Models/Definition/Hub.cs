@@ -9,7 +9,7 @@ namespace org.bidib.Net.Simulation.Models.Definition;
 [Serializable]
 [XmlType(TypeName = "HubType", Namespace = Namespaces.SimulationNamespaceUrl)]
 [DataContract(Name = "hub")]
-public class Hub : Node
+public class Hub : Node, IHasSubNodes
 {
     [JsonProperty("$type")]
     [XmlIgnore]

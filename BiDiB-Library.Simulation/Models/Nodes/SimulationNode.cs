@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Timers;
-using org.bidib.Net.Core;
+﻿using org.bidib.Net.Core;
 using org.bidib.Net.Core.Enumerations;
 using org.bidib.Net.Core.Message;
 using org.bidib.Net.Core.Models.BiDiB;
@@ -14,9 +7,17 @@ using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Core.Models.Messages.Input;
 using org.bidib.Net.Core.Models.Messages.Output;
 using org.bidib.Net.Core.Utils;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Threading.Tasks;
+using System.Timers;
 using ConfigXGetAllMessage = org.bidib.Net.Core.Models.Messages.Input.ConfigXGetAllMessage;
-using Timer = System.Timers.Timer;
 using LcConfigXOutMessage = org.bidib.Net.Core.Models.Messages.Output.LcConfigXMessage;
+using Timer = System.Timers.Timer;
 
 namespace org.bidib.Net.Simulation.Models.Nodes;
 
@@ -54,7 +55,7 @@ public class SimulationNode : Node, IDisposable
     
     private CommandStationState DccState { get; set; }
 
-    private bool IsDccOn => DccState is CommandStationState.BIDIB_CS_STATE_GO or CommandStationState.BIDIB_CS_STATE_GO_IGN_WD;
+    protected bool IsDccOn => DccState is CommandStationState.BIDIB_CS_STATE_GO or CommandStationState.BIDIB_CS_STATE_GO_IGN_WD;
 
     public void Initialize(Action<byte[]> addResponse)
     {
@@ -529,8 +530,10 @@ public class SimulationNode : Node, IDisposable
             return;
         }
 
+        var paramValue = (byte) StaticRandom.Instance.Next(1, 255);
+        accessory.Parameters[paraNum] = [paramValue];
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_PARA,
-            message.SequenceNumber, accessory.Number, (byte)paraNum, 0));
+            message.SequenceNumber, accessory.Number, (byte)paraNum, paramValue));
     }
 
     private void HandleAccessoryParaSet(BiDiBInputMessage message)

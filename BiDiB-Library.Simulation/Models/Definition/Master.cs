@@ -9,7 +9,7 @@ namespace org.bidib.Net.Simulation.Models.Definition;
 [Serializable]
 [XmlType(TypeName = "MasterType", Namespace = Namespaces.SimulationNamespaceUrl)]
 [DataContract(Name = "master")]
-public class Master : Node
+public class Master : Node, IHasSubNodes
 {
     [JsonProperty("$type")]
     [XmlIgnore]

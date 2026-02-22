@@ -1,8 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using org.bidib.Net.Core;
+﻿using org.bidib.Net.Core;
+using org.bidib.Net.Core.Enumerations;
 using org.bidib.Net.Core.Message;
 using org.bidib.Net.Core.Utils;
+using System;
+using System.Collections.Generic;
 
 namespace org.bidib.Net.Simulation.Models.Nodes;
 
@@ -44,5 +45,30 @@ public class RfBasisNode : SimulationNode
             parameters.AddRange(BitConverter.GetBytes(position));
             AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_POSITION, LastSequenceNumber++, parameters.ToArray()));
         }
+    }
+
+    protected override void OnFifthCycleValueChangeTrigger()
+    {
+        base.OnFifthCycleValueChangeTrigger();
+
+        if(!SysEnabled || !IsDccOn) {return;}
+
+        SendContainerValue(0);
+
+    }
+
+    private void SendContainerValue(int feedbackIndex)
+    {
+        var parameters = new List<byte>
+        {
+            0x00
+        };
+
+        parameters.AddRange(BitConverter.GetBytes(Convert.ToInt16(StaticRandom.Instance.Next(0, 10))));
+        parameters.Add((byte)DynState.Container1);
+        parameters.Add((byte)StaticRandom.Instance.Next(0, 100));
+
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE,
+            LastSequenceNumber++, parameters.ToArray()));
     }
 }
