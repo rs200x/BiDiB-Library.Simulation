@@ -12,7 +12,7 @@ trigger:
       - feature/*
       - bug/*
       - releases/*
-      - development
+      - dev/*
       - simDev
 
 pool:
