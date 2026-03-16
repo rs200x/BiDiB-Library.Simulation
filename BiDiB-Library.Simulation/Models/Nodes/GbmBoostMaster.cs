@@ -179,7 +179,7 @@ public class GbmBoostMaster : GbmBoostNode
                 (byte)DccaOptCode.LogonAssignAck,
                 0x01,
             ];
-            var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
+            var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_DCCA_ACK,
                 message.SequenceNumber, parameters);
             AddResponse.Invoke(responseMessage);
         }
