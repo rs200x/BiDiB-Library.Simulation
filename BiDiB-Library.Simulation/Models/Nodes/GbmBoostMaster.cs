@@ -13,7 +13,7 @@ namespace org.bidib.Net.Simulation.Models.Nodes;
 public class GbmBoostMaster : GbmBoostNode
 {
     private readonly Queue<CommandStationState> dccStates = new();
-    private readonly Dictionary<int, List<CvValue>> locoCvData = new();
+    private readonly Dictionary<int, List<CvValue>> locoCvData = [];
 
     public GbmBoostMaster()
     {
@@ -22,41 +22,43 @@ public class GbmBoostMaster : GbmBoostNode
             dccStates.Enqueue((CommandStationState)state);
         }
 
-        locoCvData.Add(3, new List<CvValue>());
+        locoCvData.Add(3, []);
         locoCvData[3].Add(new CvValue(1) { Value = 3 });
         locoCvData[3].Add(new CvValue(8) { Value = 145 });
         locoCvData[3].Add(new CvValue(17) { Value = 0 });
         locoCvData[3].Add(new CvValue(18) { Value = 0 });
         locoCvData[3].Add(new CvValue(29) { Value = 1 });
         locoCvData[3].Add(new CvValue(250) { Value = 166 });
-        locoCvData.Add(4, new List<CvValue>
-        {
-            new(8) { Value = 97 },
-            new(7) { Value = 115 },
-            new(261) { Value = 218 }
-        });
-        locoCvData.Add(5, new List<CvValue> { new(8) { Value = 151 } });
-        locoCvData.Add(6, new List<CvValue> {
-            new(8) { Value = 151 },
-            new(7) { Value = 255 },
-            new(261) { Value = 71 },
-            new(262) { Value = 0 },
-            new(263) { Value = 0 },
-            new(264) {Value = 2} });
-        locoCvData.Add(128, new List<CvValue> {
-            new(8) { Value = 151 },
-            new(7) { Value = 255 },
-            new(261) { Value = 179 },
-            new(262) { Value = 0 },
-            new(263) { Value = 0 },
-            new(264) {Value = 2} });
-        locoCvData.Add(75, new List<CvValue> {
-            new(8) { Value = 151 },
-            new(7) { Value = 255 },
-            new(261) { Value = 104 },
-            new(262) { Value = 0 },
-            new(263) { Value = 0 },
-            new(264) {Value = 2} });
+        locoCvData.Add(4, [
+            new CvValue(8) { Value = 97 },
+            new CvValue(7) { Value = 115 },
+            new CvValue(261) { Value = 218 }
+        ]);
+        locoCvData.Add(5, [new CvValue(8) { Value = 151 }]);
+        locoCvData.Add(6, [
+            new CvValue(8) { Value = 151 },
+            new CvValue(7) { Value = 255 },
+            new CvValue(261) { Value = 71 },
+            new CvValue(262) { Value = 0 },
+            new CvValue(263) { Value = 0 },
+            new CvValue(264) { Value = 2 }
+        ]);
+        locoCvData.Add(128, [
+            new CvValue(8) { Value = 151 },
+            new CvValue(7) { Value = 255 },
+            new CvValue(261) { Value = 179 },
+            new CvValue(262) { Value = 0 },
+            new CvValue(263) { Value = 0 },
+            new CvValue(264) { Value = 2 }
+        ]);
+        locoCvData.Add(75, [
+            new CvValue(8) { Value = 151 },
+            new CvValue(7) { Value = 255 },
+            new CvValue(261) { Value = 104 },
+            new CvValue(262) { Value = 0 },
+            new CvValue(263) { Value = 0 },
+            new CvValue(264) { Value = 2 }
+        ]);
     }
 
     protected override void PrepareFeatures()
@@ -102,10 +104,10 @@ public class GbmBoostMaster : GbmBoostNode
 
                 if (!locoCvData.ContainsKey(address))
                 {
-                    locoCvData.Add(address, new List<CvValue>());
+                    locoCvData.Add(address, []);
                 }
 
-                int cvNumber = BitConverter.ToInt16(new[] { message.MessageParameters[6], message.MessageParameters[7] }, 0) + 1;
+                int cvNumber = BitConverter.ToInt16([message.MessageParameters[6], message.MessageParameters[7]], 0) + 1;
                 if (locoCvData[address].All(x => x.Number != cvNumber))
                 {
                     locoCvData[address].Add(new CvValue(cvNumber) { Value = Convert.ToByte(StaticRandom.Instance.Next(255)) });
@@ -140,6 +142,46 @@ public class GbmBoostMaster : GbmBoostNode
 
                 break;
             }
+            case BiDiBMessage.MSG_CS_DCCA:
+            {
+                HandleDccAMessage(message);
+                break;
+            }
+        }
+    }
+
+    private void HandleDccAMessage(BiDiBInputMessage message)
+    {
+        var optCode = (DccaOptCode) message.MessageParameters[0];
+
+        if (optCode == DccaOptCode.LogonEnableLoco)
+        {
+            byte[] parameters =
+            [
+                0,
+                (byte)DccaOptCode.LogonNewDid,
+                0xAA,
+                0xAA,
+                0xAA,
+                0xAA,
+                0x00,
+                0x97,
+            ];
+            var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
+                message.SequenceNumber, parameters);
+            AddResponse.Invoke(responseMessage);
+        }
+        
+        if (optCode == DccaOptCode.LogonAssign)
+        {
+            byte[] parameters =
+            [
+                (byte)DccaOptCode.LogonAssignAck,
+                0x01,
+            ];
+            var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
+                message.SequenceNumber, parameters);
+            AddResponse.Invoke(responseMessage);
         }
     }
 
