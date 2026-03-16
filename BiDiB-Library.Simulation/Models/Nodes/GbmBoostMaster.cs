@@ -164,8 +164,8 @@ public class GbmBoostMaster : GbmBoostNode
                 0xAA,
                 0xAA,
                 0xAA,
-                0x00,
                 0x97,
+                0x00,
             ];
             var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
                 message.SequenceNumber, parameters);
