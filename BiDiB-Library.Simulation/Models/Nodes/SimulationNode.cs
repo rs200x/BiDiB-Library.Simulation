@@ -12,7 +12,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using System.Timers;
 using ConfigXGetAllMessage = org.bidib.Net.Core.Models.Messages.Input.ConfigXGetAllMessage;
@@ -30,8 +29,8 @@ public class SimulationNode : Node, IDisposable
 
     public SimulationNode()
     {
-        Children = new List<SimulationNode>();
-        CvValues = new Dictionary<string, string>();
+        Children = [];
+        CvValues = [];
         Features = [];
 
         nodeTabVersion = 0;
@@ -766,7 +765,15 @@ public class SimulationNode : Node, IDisposable
         parameters.AddRange(BitConverter.GetBytes(Convert.ToInt16(StaticRandom.Instance.Next(0, short.MaxValue))));
         parameters.AddRange(BitConverter.GetBytes(Convert.ToInt16(StaticRandom.Instance.Next(0, short.MaxValue))));
 
-        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE, LastSequenceNumber++, parameters.ToArray()));
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE, LastSequenceNumber++, [.. parameters]));
+        
+        var currentValue = (byte) StaticRandom.Instance.Next(0, 255);
+        var currParams = new List<byte>
+        {
+            (byte) FeedbackPorts[feedbackIndex].Number,
+            currentValue
+        };
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_CURRENT, LastSequenceNumber++, [.. currParams]));
     }
 
     protected virtual void OnFourthCycleValueChangeTrigger()
