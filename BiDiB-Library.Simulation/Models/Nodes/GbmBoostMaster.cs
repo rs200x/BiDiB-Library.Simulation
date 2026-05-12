@@ -12,16 +12,11 @@ namespace org.bidib.Net.Simulation.Models.Nodes;
 
 public class GbmBoostMaster : GbmBoostNode
 {
-    private readonly Queue<CommandStationState> dccStates = new();
     private readonly Dictionary<int, List<CvValue>> locoCvData = [];
+    private readonly Dictionary<ushort, DriveState> driveStates = [];
 
     public GbmBoostMaster()
     {
-        foreach (var state in Enum.GetValues(typeof(CommandStationState)))
-        {
-            dccStates.Enqueue((CommandStationState)state);
-        }
-
         locoCvData.Add(3, []);
         locoCvData[3].Add(new CvValue(1) { Value = 3 });
         locoCvData[3].Add(new CvValue(8) { Value = 145 });
@@ -147,6 +142,11 @@ public class GbmBoostMaster : GbmBoostNode
                 HandleDccAMessage(message);
                 break;
             }
+            case BiDiBMessage.MSG_CS_DRIVE:
+            {
+                HandleCsDriveMessage(message);
+                break;
+            }
         }
     }
 
@@ -185,15 +185,101 @@ public class GbmBoostMaster : GbmBoostNode
         }
     }
 
-    private sealed class CvValue
+    private void HandleCsDriveMessage(BiDiBInputMessage message)
     {
-        public CvValue(int number)
+        var addrLow = message.MessageParameters[0];
+        var addrHigh = message.MessageParameters[1];
+        var speedByte = message.MessageParameters[4];       // bits 6:0 = speed, bit 7 = direction
+        var speedValue = (byte)(speedByte & 0x7F);          // strip direction bit
+
+        byte[] ackParams =
+        [
+            addrLow,
+            addrHigh,
+            1
+        ];
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(
+            Address, BiDiBMessage.MSG_CS_DRIVE_ACK, LastSequenceNumber++, ackParams));
+        
+        var address = ByteUtils.GetDecoderAddress(addrLow, addrHigh);
+
+        if (speedValue <= 1)
         {
-            Number = number;
-            Value = 0;
+            driveStates.Remove(address);
+            byte[] stopParams =
+            [
+                addrLow,
+                addrHigh,
+                0,
+                0x00
+            ];
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(
+                Address, BiDiBMessage.MSG_BM_SPEED, LastSequenceNumber++, stopParams));
+            return;
         }
 
-        public int Number { get; }
+        if (!driveStates.TryGetValue(address, out var state))
+        {
+            state = new DriveState { CurrentSpeed = speedValue, AddressLow = addrLow, AddressHigh = addrHigh };
+            driveStates[address] = state;
+        }
+        else
+        {
+            state.CurrentSpeed = speedValue;
+            state.AddressLow = addrLow;
+            state.AddressHigh = addrHigh;
+        }
+        
+        byte[] bmSpeedParameters =
+        [
+            addrLow,
+            addrHigh,
+            state.CurrentSpeed,
+            0x00
+        ];
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(
+            Address, BiDiBMessage.MSG_BM_SPEED, LastSequenceNumber++, bmSpeedParameters));
+    }
+
+    protected override void OnFifthCycleValueChangeTrigger()
+    {
+        base.OnFifthCycleValueChangeTrigger();
+
+        if (!IsBoosterOn)
+        {
+            return;
+        }
+
+        foreach (var address in driveStates.Keys)
+        {
+            var state = driveStates[address];
+            var variation = (byte)Math.Max(1, state.CurrentSpeed * 0.1);
+            var newSpeed = StaticRandom.Instance.Next(2) == 0
+                ? (byte)Math.Min(127, state.CurrentSpeed + variation)
+                : (byte)Math.Max(2, state.CurrentSpeed - variation);
+            
+            byte[] bmSpeedParameters =
+            [
+                state.AddressLow,
+                state.AddressHigh,
+                newSpeed,
+                0x00
+            ];
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(
+                Address, BiDiBMessage.MSG_BM_SPEED, LastSequenceNumber++, bmSpeedParameters));
+        }
+    }
+
+    private sealed class DriveState
+    {
+        public byte CurrentSpeed { get; set; }
+        public byte AddressLow { get; set; }
+        public byte AddressHigh { get; set; }
+    }
+
+    private sealed class CvValue(int number)
+    {
+        public int Number { get; } = number;
 
         public byte Value { get; set; }
     }

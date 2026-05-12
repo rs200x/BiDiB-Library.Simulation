@@ -12,17 +12,7 @@ namespace org.bidib.Net.Simulation.Models.Nodes;
 
 public class GbmBoostNode : SimulationNode
 {
-    private readonly Queue<BoosterState> boosterStates = new();
-
-    public GbmBoostNode()
-    {
-        foreach (var state in Enum.GetValues(typeof(BoosterState)))
-        {
-            boosterStates.Enqueue((BoosterState)state);
-        }
-    }
-
-    internal BoosterState BoosterState { get; private set; }
+    private BoosterState BoosterState { get; set; }
 
     internal bool IsBoosterOn => BoosterState >= BoosterState.BIDIB_BST_STATE_ON;
 
