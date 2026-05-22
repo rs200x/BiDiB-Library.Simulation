@@ -51,7 +51,7 @@ public class SimulationNode : Node, IDisposable
     protected byte LastSequenceNumber { get; set; }
     protected byte LastValueChangedCycle { get; set; }
     protected bool SysEnabled { get; private set; }
-    
+
     private CommandStationState DccState { get; set; }
 
     protected bool IsDccOn => DccState is CommandStationState.BIDIB_CS_STATE_GO or CommandStationState.BIDIB_CS_STATE_GO_IGN_WD;
@@ -74,16 +74,26 @@ public class SimulationNode : Node, IDisposable
         var accessories = new List<Accessory>();
         for (byte i = 0; i < accessoryFeature.Value; i++)
         {
-            accessories.Add(new Accessory
+            var aspectCount = StaticRandom.Instance.Next(0, 5);
+
+            var aspects = new List<Aspect>();
+            for (int a = 0; a <= aspectCount; a++)
+            {
+                aspects.Add(new Aspect { Number = a });
+            }
+
+            var accessory = new Accessory
             {
                 Number = i,
                 ExecutionState = AccessoryExecutionState.Idle,
                 ActiveAspect = 0,
-                Aspects = [new Aspect { Number = 0 }, new Aspect { Number = 1 }]
-            });
+                Aspects = aspects.ToArray(),
+            };
+
+            accessories.Add(accessory);
         }
 
-        Accessories = accessories.ToArray();
+        Accessories = [.. accessories];
     }
 
     public void Start()
@@ -167,10 +177,10 @@ public class SimulationNode : Node, IDisposable
                     break;
                 }
             case BiDiBMessage.MSG_LOCAL_PING:
-            {
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_LOCAL_PONG, message.SequenceNumber));
-                break;
-            }
+                {
+                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_LOCAL_PONG, message.SequenceNumber));
+                    break;
+                }
             case BiDiBMessage.MSG_SYS_GET_P_VERSION:
                 {
                     var protocol = GetBytesFromDotted(ProtocolVersion);
@@ -247,10 +257,10 @@ public class SimulationNode : Node, IDisposable
                     break;
                 }
             case BiDiBMessage.MSG_ACCESSORY_PARA_GET:
-            {
-                HandleAccessoryPara(message);
-                break;
-            }
+                {
+                    HandleAccessoryPara(message);
+                    break;
+                }
             case BiDiBMessage.MSG_ACCESSORY_PARA_SET:
                 {
                     HandleAccessoryParaSet(message);
@@ -343,15 +353,15 @@ public class SimulationNode : Node, IDisposable
                     break;
                 }
             case BiDiBMessage.MSG_LC_CONFIGX_GET_ALL:
-            {
-                HandleConfigXGetAll(message as ConfigXGetAllMessage);
-                break;
-            }
+                {
+                    HandleConfigXGetAll(message as ConfigXGetAllMessage);
+                    break;
+                }
             case BiDiBMessage.MSG_LC_MACRO_PARA_GET:
-            {
-                HandleMacroParaGet(message as LcMacroParaGetMessage);
-                break;
-            }
+                {
+                    HandleMacroParaGet(message as LcMacroParaGetMessage);
+                    break;
+                }
         }
     }
 
@@ -362,13 +372,13 @@ public class SimulationNode : Node, IDisposable
             return;
         }
 
-        var macro = Array.Find(Macros,x => x.Number == message.MacroNumber);
+        var macro = Array.Find(Macros, x => x.Number == message.MacroNumber);
 
         if (macro == null)
         {
             return;
         }
-        
+
         var parameter = Array.Find(macro.MacroParameters, p => p.Type == message.MacroParameter);
         if (parameter == null)
         {
@@ -399,7 +409,7 @@ public class SimulationNode : Node, IDisposable
                     var lcMessage =
                         new LcConfigXOutMessage(message.Address, PortType.Light, (byte)lightPort.Number, 0x01,
                                 (byte)lightPort.Number, 01, 00, 02, 00, 03, 00, 04, 00)
-                            { SequenceNumber = LastSequenceNumber++ };
+                        { SequenceNumber = LastSequenceNumber++ };
                     AddResponse.Invoke(lcMessage.GetMessageBytes());
                 }
             }
@@ -491,15 +501,15 @@ public class SimulationNode : Node, IDisposable
 
     private void HandleAccessoryGet(BiDiBInputMessage message)
     {
-        var accessory = Array.Find(Accessories, x => x.Number ==  message.MessageParameters[0]);
+        var accessory = Array.Find(Accessories, x => x.Number == message.MessageParameters[0]);
 
         if (accessory == null)
         {
-            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_STATE, message.SequenceNumber, 255,0,0,0,0));
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_STATE, message.SequenceNumber, 255, 0, 0, 0, 0));
             return;
         }
 
-        var parameters = new List<byte> { accessory.Number, accessory.ActiveAspect,(byte) accessory.Aspects.Length, 0, 0 }; // max limit is 127
+        var parameters = new List<byte> { accessory.Number, accessory.ActiveAspect, (byte)accessory.Aspects.Length, 0, 0 }; // max limit is 127
 
         OnAccessoryGet(accessory, parameters);
 
@@ -508,7 +518,7 @@ public class SimulationNode : Node, IDisposable
 
     protected virtual void OnAccessoryGet(Accessory accessory, ICollection<byte> parameters)
     { }
-    
+
     private void HandleAccessoryPara(BiDiBInputMessage message)
     {
         var accessory = Array.Find(Accessories, x => x.Number == message.MessageParameters[0]);
@@ -525,11 +535,11 @@ public class SimulationNode : Node, IDisposable
         if (accessory.Parameters.TryGetValue(paraNum, out var data))
         {
             AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_PARA,
-                message.SequenceNumber, [accessory.Number, (byte)paraNum, ..data]));
+                message.SequenceNumber, [accessory.Number, (byte)paraNum, .. data]));
             return;
         }
 
-        var paramValue = (byte) StaticRandom.Instance.Next(1, 255);
+        var paramValue = (byte)StaticRandom.Instance.Next(1, 255);
         accessory.Parameters[paraNum] = [paramValue];
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_PARA,
             message.SequenceNumber, accessory.Number, (byte)paraNum, paramValue));
@@ -537,7 +547,7 @@ public class SimulationNode : Node, IDisposable
 
     private void HandleAccessoryParaSet(BiDiBInputMessage message)
     {
-        var accessory = Array.Find(Accessories, x=>x.Number == message.MessageParameters[0]);
+        var accessory = Array.Find(Accessories, x => x.Number == message.MessageParameters[0]);
 
         if (accessory == null)
         {
@@ -546,12 +556,12 @@ public class SimulationNode : Node, IDisposable
 
             return;
         }
-         
-        var parameter = (AccessoryParameter) message.MessageParameters[1];
+
+        var parameter = (AccessoryParameter)message.MessageParameters[1];
         var data = message.MessageParameters.Skip(2).ToArray();
         accessory.Parameters[parameter] = data;
 
-        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_PARA, message.SequenceNumber, [accessory.Number, (byte)parameter, ..data]));
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_PARA, message.SequenceNumber, [accessory.Number, (byte)parameter, .. data]));
     }
 
     private void HandleAccessorySet(BiDiBInputMessage message)
@@ -766,8 +776,8 @@ public class SimulationNode : Node, IDisposable
         parameters.AddRange(BitConverter.GetBytes(Convert.ToInt16(StaticRandom.Instance.Next(0, short.MaxValue))));
 
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE, LastSequenceNumber++, [.. parameters]));
-        
-        var currentValue = (byte) StaticRandom.Instance.Next(0, 255);
+
+        var currentValue = (byte)StaticRandom.Instance.Next(0, 255);
         var currParams = new List<byte>
         {
             (byte) FeedbackPorts[feedbackIndex].Number,
