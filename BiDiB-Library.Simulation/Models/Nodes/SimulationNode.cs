@@ -26,6 +26,7 @@ public class SimulationNode : Node, IDisposable
     private int nodeTabVersion;
     private int featureIndex;
     private readonly Timer valueChangeTimer;
+    private const int MessageDelay = 50;
 
     public SimulationNode()
     {
@@ -603,7 +604,7 @@ public class SimulationNode : Node, IDisposable
         OnHandleVendorGet(cvName);
 
         parameters.AddRange(GetBytes(CvValues[cvName]));
-        await Task.Delay(200);
+        await Task.Delay(MessageDelay);
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_VENDOR, message.SequenceNumber, parameters.ToArray()));
     }
 
@@ -636,7 +637,7 @@ public class SimulationNode : Node, IDisposable
             return;
         }
 
-        await Task.Delay(200).ConfigureAwait(false);
+        await Task.Delay(MessageDelay).ConfigureAwait(false);
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_VENDOR, message.SequenceNumber, message.MessageParameters));
     }
 
