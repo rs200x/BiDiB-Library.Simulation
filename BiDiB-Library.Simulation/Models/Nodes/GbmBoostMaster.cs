@@ -164,7 +164,7 @@ public class GbmBoostMaster : GbmBoostNode
                 0xAA,
                 0xAA,
                 0xAA,
-                0x97,
+                0x91,
                 0x00,
             ];
             var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
@@ -176,7 +176,7 @@ public class GbmBoostMaster : GbmBoostNode
         {
             byte[] parameters =
             [
-                (byte)DccaOptCode.LogonAssignAck,
+                (byte)DccaOptCode.LogonAssign,
                 0x01,
             ];
             var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_DCCA_ACK,
