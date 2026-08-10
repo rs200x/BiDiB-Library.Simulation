@@ -17,13 +17,14 @@ public class GbmBoostMaster : GbmBoostNode
 
     public GbmBoostMaster()
     {
-        locoCvData.Add(3, []);
-        locoCvData[3].Add(new CvValue(1) { Value = 3 });
-        locoCvData[3].Add(new CvValue(8) { Value = 145 });
-        locoCvData[3].Add(new CvValue(17) { Value = 0 });
-        locoCvData[3].Add(new CvValue(18) { Value = 0 });
-        locoCvData[3].Add(new CvValue(29) { Value = 1 });
-        locoCvData[3].Add(new CvValue(250) { Value = 166 });
+        locoCvData.Add(3, [
+            new CvValue(1) { Value = 3 },
+            new CvValue(8) { Value = 145 },
+            new CvValue(17) { Value = 0 },
+            new CvValue(18) { Value = 0 },
+            new CvValue(29) { Value = 1 },
+            new CvValue(250) { Value = 166 }]);
+
         locoCvData.Add(4, [
             new CvValue(8) { Value = 97 },
             new CvValue(7) { Value = 115 },
@@ -52,7 +53,40 @@ public class GbmBoostMaster : GbmBoostNode
             new CvValue(261) { Value = 104 },
             new CvValue(262) { Value = 0 },
             new CvValue(263) { Value = 0 },
-            new CvValue(264) { Value = 2 }
+            new CvValue(264) { Value = 2 },
+            new CvValue(285) { Value = 1 },
+            new CvValue(286) { Value = 2 },
+            new CvValue(287) { Value = 14 },
+            new CvValue(288) { Value = 4 }
+        ]);
+        
+        locoCvData.Add(30, [
+            new CvValue(8) { Value = 97 },
+            new CvValue(7) { Value = 12 },
+            new CvValue(261) { Value = 134 },
+            new CvValue(262) { Value = 3 },
+            new CvValue(264) { Value = 12 },
+            new CvValue(265) { Value = 50 }
+        ]);
+        
+        // RTB D16
+        locoCvData.Add(85, [
+            new CvValue(8) { Value = 13 },
+            new CvValue(107) { Value = 1 },
+            new CvValue(108) { Value = 9 },
+            new CvValue(97) { Value = 96 },
+            new CvValue(98) { Value = 209 },
+        ]);
+        
+        // OpenCar V5
+        locoCvData.Add(90, [
+            new CvValue(8) { Value = 13 },
+            new CvValue(107) { Value = 1 },
+            new CvValue(108) { Value = 1 },
+            new CvValue(111) { Value = 50 },
+            new CvValue(7) { Value = 5 },
+            new CvValue(109) { Value = 27 },
+            new CvValue(110) { Value = 1 }
         ]);
     }
 
