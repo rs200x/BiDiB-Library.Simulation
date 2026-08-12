@@ -60,6 +60,15 @@ public class GbmBoostMaster : GbmBoostNode
             new CvValue(288) { Value = 4 }
         ]);
         
+        // Zimo MN180N18 5.21
+        locoCvData.Add(27, [
+            new CvValue(1) { Value = 3 },
+            new CvValue(8) { Value = 145 },
+            new CvValue(250) { Value = 127 },
+            new CvValue(7) { Value = 5 },
+            new CvValue(65) { Value = 21 }]);
+        
+        // D&H PD18A
         locoCvData.Add(30, [
             new CvValue(8) { Value = 97 },
             new CvValue(7) { Value = 12 },
@@ -151,17 +160,23 @@ public class GbmBoostMaster : GbmBoostNode
 
                 Array.Copy(message.MessageParameters, 0, bmCvParameters, 0, 2);
                 Array.Copy(message.MessageParameters, 6, bmCvParameters, 2, 2);
-                bmCvParameters[4] = locoCvData[address].First(x => x.Number == cvNumber).Value;
 
-                Task.Delay(50).Wait();
-                bmCvParameters[4] = 0;
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2,1], BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
-                Task.Delay(50).Wait();
-                bmCvParameters[4] = 50;
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2,2], BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
-                Task.Delay(50).Wait();
-                bmCvParameters[4] = 0;
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2,1], BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
+                if (cvNumber is > 90 and < 100)
+                {
+                    Task.Delay(50).Wait();
+                    bmCvParameters[4] = 0;
+                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 1], BiDiBMessage.MSG_BM_CV,
+                        message.SequenceNumber, bmCvParameters));
+                    Task.Delay(50).Wait();
+                    bmCvParameters[4] = 50;
+                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 2], BiDiBMessage.MSG_BM_CV,
+                        message.SequenceNumber, bmCvParameters));
+                    Task.Delay(50).Wait();
+                    bmCvParameters[4] = 0;
+                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 1], BiDiBMessage.MSG_BM_CV,
+                        message.SequenceNumber, bmCvParameters));
+                }
+
                 Task.Delay(50).Wait();
                 bmCvParameters[4] = locoCvData[address].First(x => x.Number == cvNumber).Value;
                 AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
