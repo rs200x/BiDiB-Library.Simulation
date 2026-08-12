@@ -82,6 +82,11 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         isActive = true;
         Task.Factory.StartNew(ProcessInputQueue, TaskCreationOptions.LongRunning);
         Task.Factory.StartNew(ProcessOutputQueue, TaskCreationOptions.LongRunning);
+        
+        foreach (var simulationNode in nodes.Values)
+        {
+            simulationNode.Start();
+        }
     }
 
     private void ProcessInputQueue()

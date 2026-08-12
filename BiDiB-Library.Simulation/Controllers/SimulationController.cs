@@ -57,6 +57,8 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
         }
 
         simulationFilePath = config.SimulationFilePath;
+        var sim = simulationFileLoader.Load(simulationFilePath);
+        interfaceSimulator.Load(sim);
     }
 
     public override bool SendMessage(byte[] messageBytes, int byteCount)
@@ -73,8 +75,6 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
         return Task.Factory.StartNew(() =>
         {
             logger.LogDebug("Connection open requested, starting simulator");
-            var sim = simulationFileLoader.Load(simulationFilePath);
-            interfaceSimulator.Load(sim);
             interfaceSimulator.Start();
             connectionState = InterfaceConnectionState.FullyConnected;
             return new ConnectionStateInfo(connectionState, InterfaceConnectionType.SerialSimulation);
