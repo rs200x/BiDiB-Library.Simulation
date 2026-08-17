@@ -3,11 +3,13 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using org.bidib.Net.Core.Message;
 using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Core.Utils;
 using org.bidib.Net.Simulation.Models.Definition;
 using org.bidib.Net.Simulation.Models.Nodes;
+using org.bidib.Net.Simulation.Models.VehicleTracks;
 using Node = org.bidib.Net.Simulation.Models.Definition.Node;
 
 namespace org.bidib.Net.Simulation.Services;
@@ -21,22 +23,27 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     private readonly ISimulationNodeFactory simulationNodeFactory;
     private readonly bool useMessageSecurity;
     private readonly Dictionary<int, SimulationNode> nodes;
+    private readonly List<VehicleTrackRunner> vehicleRunners = [];
+    private readonly ILogger logger;
 
 
     public BiDiBInterfaceSimulator(IBiDiBMessageExtractor messageExtractor, 
-        ISimulationNodeFactory simulationNodeFactory)
-        : this(messageExtractor, simulationNodeFactory, true)
+        ISimulationNodeFactory simulationNodeFactory,
+        ILoggerFactory loggerFactory = null)
+        : this(messageExtractor, simulationNodeFactory, true, loggerFactory)
     {
     }
 
     public BiDiBInterfaceSimulator(
         IBiDiBMessageExtractor messageExtractor,
         ISimulationNodeFactory simulationNodeFactory,
-        bool useMessageSecurity)
+        bool useMessageSecurity,
+        ILoggerFactory loggerFactory = null)
     {
         this.messageExtractor = messageExtractor;
         this.simulationNodeFactory = simulationNodeFactory;
         this.useMessageSecurity = useMessageSecurity;
+        logger = loggerFactory?.CreateLogger<BiDiBInterfaceSimulator>() ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<BiDiBInterfaceSimulator>.Instance;
 
         inputMessageQueue = new BlockingCollection<byte[]>();
         outputMessageQueue = new BlockingCollection<byte[]>();
@@ -53,6 +60,47 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         var master = simulationNodeFactory.Create(simulationDefinition.Master, EnqueueResponse);
         nodes.Add(master.GetAddress(), master);
         AddSubNodes(master, simulationDefinition.Master.Nodes ?? Enumerable.Empty<Node>());
+    }
+
+    public void LoadVehicleTracks(VehicleTrackConfig vehicleTrackConfig)
+    {
+        if (vehicleTrackConfig?.Vehicles == null) { return; }
+
+        foreach (var vehicle in vehicleTrackConfig.Vehicles)
+        {
+            if (vehicle.Track == null || vehicle.Track.Length == 0) { continue; }
+
+            RegisterVehiclePorts(vehicle);
+
+            var vehicleLogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance as ILogger ?? logger;
+            var runner = new VehicleTrackRunner(vehicle, ResolveNode, logger);
+            vehicleRunners.Add(runner);
+        }
+
+        logger.LogInformation("Loaded {Count} vehicle track(s)", vehicleRunners.Count);
+    }
+
+    private void RegisterVehiclePorts(VehicleDefinition vehicle)
+    {
+        foreach (var segment in vehicle.Track)
+        {
+            var key = ParseNodeAddress(segment.NodeAddress);
+            if (nodes.TryGetValue(key, out var node))
+            {
+                node.RegisterVehiclePort(segment.PortNumber);
+            }
+        }
+    }
+
+    private SimulationNode ResolveNode(int nodeKey)
+    {
+        nodes.TryGetValue(nodeKey, out var node);
+        return node;
+    }
+
+    private static int ParseNodeAddress(string nodeAddress)
+    {
+        return nodeAddress.Split('.').Select(byte.Parse).ToArray().GetArrayValue();
     }
 
     private void AddSubNodes(SimulationNode parent, IEnumerable<Node> subNodes)
@@ -87,6 +135,11 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         {
             simulationNode.Start();
         }
+
+        foreach (var runner in vehicleRunners)
+        {
+            runner.Start();
+        }
     }
 
     private void ProcessInputQueue()
@@ -117,6 +170,11 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
 
     public void Stop()
     {
+        foreach (var runner in vehicleRunners)
+        {
+            runner.Stop();
+        }
+
         isActive = false;
         foreach (var simulationNode in nodes.Values)
         {

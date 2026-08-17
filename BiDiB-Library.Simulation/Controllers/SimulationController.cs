@@ -31,7 +31,8 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
         this.simulationFileLoader = simulationFileLoader;
         interfaceSimulator = new BiDiBInterfaceSimulator(
             messageExtractor, 
-            simulationNodeFactory)
+            simulationNodeFactory,
+            loggerFactory)
         {
             DataReceived = HandleDataReceived
         };
@@ -59,6 +60,12 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
         simulationFilePath = config.SimulationFilePath;
         var sim = simulationFileLoader.Load(simulationFilePath);
         interfaceSimulator.Load(sim);
+
+        var vehicleTracks = simulationFileLoader.LoadVehicleTracks(simulationFilePath);
+        if (vehicleTracks != null)
+        {
+            interfaceSimulator.LoadVehicleTracks(vehicleTracks);
+        }
     }
 
     public override bool SendMessage(byte[] messageBytes, int byteCount)

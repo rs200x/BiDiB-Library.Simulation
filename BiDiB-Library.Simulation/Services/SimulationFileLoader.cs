@@ -6,6 +6,7 @@ using org.bidib.Net.Core.Models;
 using org.bidib.Net.Core.Models.Xml;
 using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Simulation.Models.Definition;
+using org.bidib.Net.Simulation.Models.VehicleTracks;
 
 namespace org.bidib.Net.Simulation.Services;
 
@@ -47,6 +48,26 @@ public class SimulationFileLoader : ISimulationFileLoader
         
         logger.LogWarning("Using sample sim definition");
         return SimulationDefinition.Sample;
+    }
+
+    public VehicleTrackConfig LoadVehicleTracks(string simulationFilePath)
+    {
+        var vehicleTracksPath = simulationFilePath.Replace(".json","_vehicle_tracks.json");
+        if (!ioService.FileExists((vehicleTracksPath)))
+        {
+            logger.LogDebug("No *_vehicle_tracks.json found alongside simulation file at '{Path}'", vehicleTracksPath);
+            return null;
+        }
+
+        var config = jsonService.LoadFromFile<VehicleTrackConfig>(vehicleTracksPath);
+        if (config == null)
+        {
+            logger.LogWarning("Failed to load vehicle tracks from '{Path}'", vehicleTracksPath);
+            return null;
+        }
+
+        logger.LogInformation("Loaded vehicle tracks from '{Path}' ({Count} vehicle(s))", vehicleTracksPath, config.Vehicles?.Length ?? 0);
+        return config;
     }
 
     private SimulationDefinition LoadDefinitionFromFile(string simulationFilePath)

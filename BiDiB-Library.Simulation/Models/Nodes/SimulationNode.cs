@@ -27,6 +27,7 @@ public class SimulationNode : Node, IDisposable
     private int featureIndex;
     private readonly Timer valueChangeTimer;
     private const int MessageDelay = 50;
+    private readonly HashSet<int> vehicleControlledPorts = [];
 
     public SimulationNode()
     {
@@ -56,6 +57,8 @@ public class SimulationNode : Node, IDisposable
     private CommandStationState DccState { get; set; }
 
     protected bool IsDccOn => DccState is CommandStationState.BIDIB_CS_STATE_GO or CommandStationState.BIDIB_CS_STATE_GO_IGN_WD;
+
+    internal bool IsDccEnabled => IsDccOn;
 
     public void Initialize(Action<byte[]> addResponse)
     {
@@ -738,6 +741,8 @@ public class SimulationNode : Node, IDisposable
 
         var feedbackIndex = StaticRandom.Instance.Next(0, FeedbackPorts.Length - 1);
         var port = FeedbackPorts[feedbackIndex];
+
+        if (vehicleControlledPorts.Contains(port.Number)) { return; }
         port.IsFree = !port.IsFree;
 
         var message = port.IsFree
@@ -763,6 +768,7 @@ public class SimulationNode : Node, IDisposable
         if (!(FeedbackPorts?.Length > 0) || !IsDccOn) { return; }
         var feedbackIndex = StaticRandom.Instance.Next(0, FeedbackPorts.Length - 1);
         if (FeedbackPorts[feedbackIndex].IsFree) { return; }
+        if (vehicleControlledPorts.Contains(FeedbackPorts[feedbackIndex].Number)) { return; }
 
         var parameters = new List<byte>
         {
@@ -794,6 +800,7 @@ public class SimulationNode : Node, IDisposable
         var port = FeedbackPorts[feedbackIndex];
 
         if (port.IsFree) { return; }
+        if (vehicleControlledPorts.Contains(port.Number)) { return; }
 
         var address = (ushort)StaticRandom.Instance.Next(1, 10);
 
@@ -839,6 +846,59 @@ public class SimulationNode : Node, IDisposable
         }
 
         AddResponse(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_ADDRESS, LastSequenceNumber++, parameters.ToArray()));
+    }
+
+    internal void RegisterVehiclePort(int portNumber) => vehicleControlledPorts.Add(portNumber);
+
+    internal void UnregisterVehiclePort(int portNumber) => vehicleControlledPorts.Remove(portNumber);
+
+    internal void ApplyVehicleOccupied(int portNumber, ushort vehicleAddress)
+    {
+        var port = FeedbackPorts?.FirstOrDefault(p => p.Number == portNumber);
+        if (port == null || AddResponse == null) { return; }
+
+        port.IsFree = false;
+        port.ClearOccupancies();
+        port.AddOccupancy(new OccupancyInfo { Address = vehicleAddress });
+
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_OCC, LastSequenceNumber++, (byte)portNumber));
+        SendAddresses(portNumber, port.Occupancies.Select(x => x.Address));
+    }
+
+    internal void ApplyVehicleFree(int portNumber)
+    {
+        var port = FeedbackPorts?.FirstOrDefault(p => p.Number == portNumber);
+        if (port == null || AddResponse == null) { return; }
+
+        port.IsFree = true;
+        port.ClearOccupancies();
+
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_FREE, LastSequenceNumber++, (byte)portNumber));
+    }
+
+    internal void SendVehicleDynState(int portNumber, ushort vehicleAddress, short speed)
+    {
+        if (AddResponse == null) { return; }
+        var addrBytes = BitConverter.GetBytes(vehicleAddress);
+        var parameters = new List<byte>
+        {
+            (byte)portNumber,
+            addrBytes[0],
+            (byte)(addrBytes[1] | 0x80),  // high bit = forward direction
+            (byte)DynState.Distance
+        };
+        parameters.AddRange(BitConverter.GetBytes(speed));
+        parameters.AddRange(BitConverter.GetBytes((short)0));
+
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE, LastSequenceNumber++, [.. parameters]));
+    }
+
+    internal void SendVehicleSpeed(ushort vehicleAddress, byte speed)
+    {
+        if (AddResponse == null) { return; }
+        var addrBytes = BitConverter.GetBytes(vehicleAddress);
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_SPEED, LastSequenceNumber++,
+            addrBytes[0], addrBytes[1], speed, 0x00));
     }
 
     public void Dispose()
