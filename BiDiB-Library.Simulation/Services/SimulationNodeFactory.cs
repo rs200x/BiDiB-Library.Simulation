@@ -107,6 +107,7 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
 
         if (node.Features != null)
         {
+            features = []; // just take features from definition
             foreach (var featureDef in node.Features)
             {
                 if (!Enum.TryParse(featureDef.Type, out BiDiBFeature featureType))
