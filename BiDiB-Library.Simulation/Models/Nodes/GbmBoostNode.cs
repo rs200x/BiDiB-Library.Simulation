@@ -61,7 +61,7 @@ public class GbmBoostNode : SimulationNode
                     BoosterState = BoosterState.BIDIB_BST_STATE_ON;
                     AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
                         message.SequenceNumber, (byte)BoosterState.BIDIB_BST_STATE_ON));
-                    if (message.MessageParameters[0] == 0)
+                    if (message.MessageParameters.Length > 0 && message.MessageParameters[0] == 0)
                     {
                         ForwardToChildren(message);
                     }
@@ -74,7 +74,7 @@ public class GbmBoostNode : SimulationNode
                     BoosterState = BoosterState.BIDIB_BST_STATE_OFF;
                     AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
                         message.SequenceNumber, (byte)BoosterState.BIDIB_BST_STATE_OFF));
-                    if (message.MessageParameters[0] == 0)
+                    if (message.MessageParameters.Length > 0 && message.MessageParameters[0] == 0)
                     {
                         ForwardToChildren(message);
                     }
