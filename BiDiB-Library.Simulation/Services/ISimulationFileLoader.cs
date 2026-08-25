@@ -7,7 +7,7 @@ public interface ISimulationFileLoader
 {
     string SimulationFilePath { get; }
     
-    SimulationDefinition Load(string filePath);
+    SimulationDefinition3 Load(string filePath);
 
     VehicleTrackConfig LoadVehicleTracks(string simulationFilePath);
 }

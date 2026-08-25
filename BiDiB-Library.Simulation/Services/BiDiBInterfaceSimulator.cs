@@ -10,7 +10,6 @@ using org.bidib.Net.Core.Utils;
 using org.bidib.Net.Simulation.Models.Definition;
 using org.bidib.Net.Simulation.Models.Nodes;
 using org.bidib.Net.Simulation.Models.VehicleTracks;
-using Node = org.bidib.Net.Simulation.Models.Definition.Node;
 
 namespace org.bidib.Net.Simulation.Services;
 
@@ -50,16 +49,22 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         nodes = new Dictionary<int, SimulationNode>();
     }
 
-    public void Load(SimulationDefinition simulationDefinition)
+    public void Load(SimulationDefinition3 simulationDefinition)
     {
         if (simulationDefinition == null)
         {
             throw new ArgumentNullException(nameof(simulationDefinition));
         }
-            
-        var master = simulationNodeFactory.Create(simulationDefinition.Master, EnqueueResponse);
+
+        if (simulationDefinition.BidibNodes == null || simulationDefinition.BidibNodes.Length == 0)
+        {
+            throw new ArgumentException("SimulationDefinition3 contains no nodes.", nameof(simulationDefinition));
+        }
+
+        var masterNode = simulationDefinition.BidibNodes[0];
+        var master = simulationNodeFactory.Create(masterNode, EnqueueResponse);
         nodes.Add(master.GetAddress(), master);
-        AddSubNodes(master, simulationDefinition.Master.Nodes ?? Enumerable.Empty<Node>());
+        AddSubNodes(master, masterNode.SubNodes?.BidibNodes ?? []);
     }
 
     public void LoadVehicleTracks(VehicleTrackConfig vehicleTrackConfig)
@@ -103,7 +108,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         return nodeAddress.Split('.').Select(byte.Parse).ToArray().GetArrayValue();
     }
 
-    private void AddSubNodes(SimulationNode parent, IEnumerable<Node> subNodes)
+    private void AddSubNodes(SimulationNode parent, BidibSimulationNode[] subNodes)
     {
         foreach (var subNode in subNodes)
         {
@@ -118,9 +123,10 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
             nodes.Add(node.GetAddress(), node);
             parent.Children.Add(node);
 
-            if (subNode is Hub hub)
+            var grandChildren = subNode.SubNodes?.BidibNodes;
+            if (grandChildren is { Length: > 0 })
             {
-                AddSubNodes(node, hub.Nodes ?? Enumerable.Empty<Node>());
+                AddSubNodes(node, grandChildren);
             }
         }
     }

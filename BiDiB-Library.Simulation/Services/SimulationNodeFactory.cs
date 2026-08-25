@@ -7,8 +7,7 @@ using org.bidib.Net.Core;
 using org.bidib.Net.Core.Models.BiDiB;
 using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Simulation.Models.Nodes;
-using Node = org.bidib.Net.Simulation.Models.Definition.Node;
-using Port = org.bidib.Net.Core.Models.BiDiB.Port;
+using BidibSimulationNode = org.bidib.Net.Simulation.Models.Definition.BidibSimulationNode;
 
 namespace org.bidib.Net.Simulation.Services;
 
@@ -17,7 +16,7 @@ namespace org.bidib.Net.Simulation.Services;
 [method: ImportingConstructor]
 public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISimulationNodeFactory
 {
-    public SimulationNode Create(Node node, Action<byte[]> addResponse)
+    public SimulationNode Create(BidibSimulationNode node, Action<byte[]> addResponse)
     {
         if (node == null)
         {
@@ -32,10 +31,10 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
             _ => new SimulationNode()
         };
 
-        simNode.Address = node.GetAddress();
-        simNode.UniqueId = node.UniqueIdLong;
-        simNode.ProtocolVersion = node.ProtocolVersion;
-        simNode.SoftwareVersion = node.SoftwareVersion;
+        simNode.Address = node.Address.Split('.').Select(byte.Parse).ToArray();
+        simNode.UniqueId = node.UniqueId;
+        simNode.ProtocolVersion = node.Protocol;
+        simNode.SoftwareVersion = node.FirmwareRelease;
         simNode.ProductName = node.ProductName;
         simNode.UserName = node.UserName;
 
@@ -43,15 +42,14 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
 
         SetFeatureValues(simNode, node);
         SetPorts(simNode, node);
-        SetMacros(simNode);
+        SetMacros(simNode, node);
         simNode.SetAccessories();
-
 
         simNode.Start();
         return simNode;
     }
 
-    private static SimulationNode GetOpenDccNode(Node node)
+    private static SimulationNode GetOpenDccNode(BidibSimulationNode node)
     {
         switch (node.ProductId)
         {
@@ -80,7 +78,7 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
         }
     }
 
-    private static SimulationNode GetTamsNode(Node node)
+    private static SimulationNode GetTamsNode(BidibSimulationNode node)
     {
         switch (node.ProductId)
         {
@@ -91,7 +89,7 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
         }
     }
 
-    private static SimulationNode GetFichtelbahnNode(Node node)
+    private static SimulationNode GetFichtelbahnNode(BidibSimulationNode node)
     {
         return node.ProductId switch
         {
@@ -101,55 +99,46 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
         };
     }
 
-    private void SetFeatureValues(Net.Core.Models.BiDiB.Node simNode, Node node)
+    private void SetFeatureValues(Node simNode, BidibSimulationNode node)
     {
         var features = simNode.Features?.ToList() ?? [];
 
-        if (node.Features != null)
+        if (node.Features is { Length: > 0 })
         {
             features = []; // just take features from definition
-            foreach (var featureDef in node.Features)
+            foreach (var f in node.Features)
             {
-                if (!Enum.TryParse(featureDef.Type, out BiDiBFeature featureType))
+                var featureType = (BiDiBFeature)f.FeatureId;
+                if (!Enum.IsDefined(typeof(BiDiBFeature), f.FeatureId))
                 {
-                    logger.LogWarning("Feature {Type} is not known!", featureDef.Type);
+                    logger.LogWarning("Feature id {Id} is not known!", f.FeatureId);
                     continue;
                 }
 
-                var feature = features.Find(x => x.FeatureType == featureType);
-                if (feature == null)
+                var existing = features.Find(x => x.FeatureType == featureType);
+                if (existing == null)
                 {
-                    feature = new Feature { FeatureId = (byte)featureType };
-                    features.Add(feature);
+                    existing = new Feature { FeatureId = f.FeatureId };
+                    features.Add(existing);
                 }
 
-                feature.Value = Convert.ToByte(featureDef.Value);
+                existing.Value = f.Value;
             }
         }
 
         simNode.Features = [.. features];
     }
 
-    private static void SetPorts(Net.Core.Models.BiDiB.Node simNode, Node node)
+    private static void SetPorts(Node simNode, Node node)
     {
-        var ports = new List<Port>();
-        var portNumber = 0;
-        if (node.LightPorts != null)
-        {
-            for (int i = 0; i < node.LightPorts.Count; i++)
-            {
-                ports.Add(new OutputLight { Number = portNumber++ });
-            }
-        }
-
-        simNode.Ports = ports.ToArray();
+        simNode.Ports = node.Ports;
     }
 
-    private static void SetMacros(Net.Core.Models.BiDiB.Node simNode)
+    private static void SetMacros(Node simNode, Node node)
     {
         var macroFeature = simNode.GetFeature(BiDiBFeature.FEATURE_CTRL_MAC_COUNT);
 
-        if (macroFeature == null)
+        if (macroFeature == null && node.Macros == null)
         {
             return;
         }

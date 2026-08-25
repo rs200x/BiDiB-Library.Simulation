@@ -36,7 +36,7 @@ public class SimulationFileLoader : ISimulationFileLoader
 
     public string SimulationFilePath { get; private set; }
 
-    public SimulationDefinition Load(string filePath)
+    public SimulationDefinition3 Load(string filePath)
     {
         SimulationFilePath = !string.IsNullOrEmpty(filePath) ? filePath : defaultSimulationFilePath;
 
@@ -47,13 +47,15 @@ public class SimulationFileLoader : ISimulationFileLoader
         }
         
         logger.LogWarning("Using sample sim definition");
-        return SimulationDefinition.Sample;
+        return BidibSimulationMapper.Map(SimulationDefinition.Sample);
     }
 
     public VehicleTrackConfig LoadVehicleTracks(string simulationFilePath)
     {
-        var vehicleTracksPath = simulationFilePath.Replace(".json","_vehicle_tracks.json");
-        if (!ioService.FileExists((vehicleTracksPath)))
+        var vehicleTracksPath = simulationFilePath
+            .Replace(".xml", ".json")
+            .Replace(".json", "_vehicle_tracks.json");
+        if (!ioService.FileExists(vehicleTracksPath))
         {
             logger.LogDebug("No *_vehicle_tracks.json found alongside simulation file at '{Path}'", vehicleTracksPath);
             return null;
@@ -70,7 +72,7 @@ public class SimulationFileLoader : ISimulationFileLoader
         return config;
     }
 
-    private SimulationDefinition LoadDefinitionFromFile(string simulationFilePath)
+    private SimulationDefinition3 LoadDefinitionFromFile(string simulationFilePath)
     {
         var extension = ioService.GetFileExtension(simulationFilePath);
 
@@ -92,7 +94,7 @@ public class SimulationFileLoader : ISimulationFileLoader
         }
     }
     
-    private SimulationDefinition LoadDefinitionFromXml(string simulationFilePath)
+    private SimulationDefinition3 LoadDefinitionFromXml(string simulationFilePath)
     {
         if (xmlService.FileHasNamespace(simulationFilePath, Namespaces.Simulation30NamespaceUrl))
         {
@@ -102,7 +104,7 @@ public class SimulationFileLoader : ISimulationFileLoader
         return LoadDefinitionFromXmlLegacy(simulationFilePath);
     }
 
-    private SimulationDefinition LoadDefinitionFromXmlV30(string simulationFilePath)
+    private SimulationDefinition3 LoadDefinitionFromXmlV30(string simulationFilePath)
     {
         var bidibSimulation = xmlService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
         if (bidibSimulation == null)
@@ -111,18 +113,11 @@ public class SimulationFileLoader : ISimulationFileLoader
             return null;
         }
 
-        var simDef = BidibSimulationMapper.Map(bidibSimulation);
-        if (simDef != null)
-        {
-            logger.LogInformation("Loaded simulation v3.0 file '{Path}'", simulationFilePath);
-            return simDef;
-        }
-
-        logger.LogWarning("Simulation file '{Path}' (v3.0) could not be mapped!", simulationFilePath);
-        return null;
+        logger.LogInformation("Loaded simulation v3.0 file '{Path}'", simulationFilePath);
+        return bidibSimulation;
     }
 
-    private SimulationDefinition LoadDefinitionFromXmlLegacy(string simulationFilePath)
+    private SimulationDefinition3 LoadDefinitionFromXmlLegacy(string simulationFilePath)
     {
         var result = xmlService.ValidateFile(SimulationFilePath, Namespaces.SimulationNamespaceUrl, simulationSchemaFilePath);
 
@@ -133,25 +128,39 @@ public class SimulationFileLoader : ISimulationFileLoader
         }
 
         var simDef = xmlService.LoadFromFile<SimulationDefinition>(SimulationFilePath);
-        if (simDef != null)
+        if (simDef == null)
         {
-            return simDef;
+            logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath);
+            return null;
         }
 
-        logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath);
+        var simDef3 = BidibSimulationMapper.Map(simDef);
+        if (simDef3 != null)
+        {
+            return simDef3;
+        }
+
+        logger.LogWarning("Simulation file '{SimulationFilePath}' (legacy) could not be mapped!", simulationFilePath);
         return null;
     }
     
-    private SimulationDefinition LoadDefinitionFromJson(string simulationFilePath)
+    private SimulationDefinition3 LoadDefinitionFromJson(string simulationFilePath)
     {
         var simDef = jsonService.LoadFromFile<SimulationDefinition>(simulationFilePath);
         
-        if (simDef != null)
+        if (simDef == null)
         {
-            return simDef;
+            logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath);
+            return null;
         }
-        
-        logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath );
+
+        var simDef3 = BidibSimulationMapper.Map(simDef);
+        if (simDef3 != null)
+        {
+            return simDef3;
+        }
+
+        logger.LogWarning("Simulation file '{SimulationFilePath}' (JSON) could not be mapped!", simulationFilePath);
         return null;
     }
 }

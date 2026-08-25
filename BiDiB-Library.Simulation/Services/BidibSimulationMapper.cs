@@ -1,88 +1,77 @@
 using System;
+using System.Linq;
+using org.bidib.Net.Core;
+using org.bidib.Net.Core.Models.BiDiB;
 using org.bidib.Net.Simulation.Models.Definition;
+using DefinitionNode = org.bidib.Net.Simulation.Models.Definition.Node;
 
 namespace org.bidib.Net.Simulation.Services;
 
 internal static class BidibSimulationMapper
 {
-    public static SimulationDefinition Map(SimulationDefinition3 bidibSimulation)
+    /// <summary>
+    /// Maps the old (legacy/JSON) <see cref="SimulationDefinition"/> to the canonical
+    /// <see cref="SimulationDefinition3"/> model used throughout the simulation pipeline.
+    /// </summary>
+    public static SimulationDefinition3 Map(SimulationDefinition simulationDefinition)
     {
-        if (bidibSimulation?.BidibNodes == null || bidibSimulation.BidibNodes.Length == 0)
+        if (simulationDefinition?.Master == null)
             return null;
 
-        // First bidibNode is the master/interface (address="0")
-        var masterNode = bidibSimulation.BidibNodes[0];
-        var master = (Master)MapNode(masterNode, isMaster: true);
-        return new SimulationDefinition { Master = master };
+        var masterNode = MapNode(simulationDefinition.Master, simulationDefinition.Master.Nodes);
+        return new SimulationDefinition3 { BidibNodes = [masterNode] };
     }
 
-    private static Node MapNode(BidibSimulationNode src, bool isMaster = false)
+    private static BidibSimulationNode MapNode(DefinitionNode src, DefinitionNode[] subNodes = null)
     {
-        var subNodeElements = src.SubNodes?.BidibNodes ?? [];
-
-        Node node;
-        if (isMaster)
+        var node = new BidibSimulationNode
         {
-            node = new Master { Nodes = MapSubNodes(subNodeElements) };
-        }
-        else if (subNodeElements.Length > 0)
-        {
-            node = new Hub { Nodes = MapSubNodes(subNodeElements) };
-        }
-        else
-        {
-            node = new Node();
-        }
-
-        node.Address = src.Address;
-        node.ClassName = src.ClassName;
-        node.UserName = src.UserName;
-        node.ProductName = src.ProductName;
-        node.AutoAddFeature = src.AutoAddFeature;
-        node.ProtocolVersion = src.Protocol ?? "0.5";
-        node.SoftwareVersion = src.FirmwareRelease ?? "0.0.1";
-        node.UniqueIdString = UniqueIdLongToHex(src.UniqueId);
+            Address = src.Address,
+            ClassName = src.ClassName,
+            UserName = src.UserName,
+            ProductName = src.ProductName,
+            AutoAddFeature = src.AutoAddFeature,
+            Protocol = src.ProtocolVersion ?? "0.5",
+            FirmwareRelease = src.SoftwareVersion ?? "0.0.1",
+            // UniqueId long encoding is identical between Definition.Node.UniqueIdLong
+            // and Core.Models.BiDiB.Node.UniqueId (both store byte[0]=classId as MSB)
+            UniqueId = src.UniqueIdLong
+        };
 
         if (src.Features is { Length: > 0 })
         {
-            node.Features = Array.ConvertAll(src.Features, f => new FeatureType
-            {
-                Type = f.FeatureId.ToString(),
-                Value = f.Value
-            });
+            node.Features = src.Features
+                .Select(f =>
+                {
+                    if (!Enum.TryParse(f.Type, out BiDiBFeature featureType))
+                        return null;
+                    return new Feature { FeatureId = (byte)featureType, Value = (byte)f.Value };
+                })
+                .Where(f => f != null)
+                .ToArray();
         }
 
-        if (src.ConfigurationVariables is { Length: > 0 })
+        if (src.CVs is { Length: > 0 })
         {
-            node.CVs = Array.ConvertAll(src.ConfigurationVariables, cv => new Cv
+            node.ConfigurationVariables = Array.ConvertAll(src.CVs, cv => new ConfigurationVariable
             {
-                Number = cv.Name,
+                Name = cv.Number,
                 Value = cv.Value
             });
         }
 
+        if (subNodes is { Length: > 0 })
+        {
+            node.SubNodes = new BidibSimulationSubNodes
+            {
+                BidibNodes = subNodes.Select(n =>
+                {
+                    var childSubNodes = n is IHasSubNodes hasNodes ? hasNodes.Nodes : null;
+                    return MapNode(n, childSubNodes);
+                }).ToArray()
+            };
+        }
+
         return node;
-    }
-
-    private static Node[] MapSubNodes(BidibSimulationNode[] nodes)
-    {
-        var result = new Node[nodes.Length];
-        for (var i = 0; i < nodes.Length; i++)
-            result[i] = MapNode(nodes[i]);
-        return result;
-    }
-
-    /// <summary>
-    /// Converts a BiDiB uniqueId stored as int64 to the 7-byte big-endian hex string
-    /// expected by the legacy Node model.
-    /// BiDiB uniqueId: byte[0]=classId, byte[1]=classIdExtended, byte[2]=manufacturerId,
-    /// byte[3..6]=productId (lower 16 bits) + serial. The long stores byte[0] as MSB.
-    /// </summary>
-    private static string UniqueIdLongToHex(long uniqueIdLong)
-    {
-        var bytes = new byte[7];
-        for (var i = 0; i < 7; i++)
-            bytes[i] = (byte)(uniqueIdLong >> ((6 - i) * 8));
-        return Convert.ToHexString(bytes);
     }
 }

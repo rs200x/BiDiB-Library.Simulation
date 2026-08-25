@@ -6,5 +6,5 @@ namespace org.bidib.Net.Simulation.Services;
 
 public interface ISimulationNodeFactory
 {
-    SimulationNode Create(Node node, Action<byte[]> addResponse);
+    SimulationNode Create(BidibSimulationNode node, Action<byte[]> addResponse);
 }

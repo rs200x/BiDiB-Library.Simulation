@@ -8,7 +8,7 @@ public interface IBiDiBInterfaceSimulator : IDisposable
 {
     void ProcessMessage(byte[] messageBytes);
 
-    void Load(SimulationDefinition simulationDefinition);
+    void Load(SimulationDefinition3 simulationDefinition);
 
     void LoadVehicleTracks(VehicleTrackConfig vehicleTrackConfig);
 
