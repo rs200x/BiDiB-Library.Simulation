@@ -37,15 +37,13 @@
 
 
 	<ItemGroup>
-	  <Folder Include="TestData\" />
-	</ItemGroup>
-
-
-	<ItemGroup>
 	  <None Update="TestData\simulation.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	  <None Update="TestData\simulation.xml">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="TestData\simulation_3_0.xml">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

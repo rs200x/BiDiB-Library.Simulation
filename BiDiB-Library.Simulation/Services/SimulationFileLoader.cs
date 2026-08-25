@@ -94,11 +94,41 @@ public class SimulationFileLoader : ISimulationFileLoader
     
     private SimulationDefinition LoadDefinitionFromXml(string simulationFilePath)
     {
+        if (xmlService.FileHasNamespace(simulationFilePath, Namespaces.Simulation30NamespaceUrl))
+        {
+            return LoadDefinitionFromXmlV30(simulationFilePath);
+        }
+
+        return LoadDefinitionFromXmlLegacy(simulationFilePath);
+    }
+
+    private SimulationDefinition LoadDefinitionFromXmlV30(string simulationFilePath)
+    {
+        var bidibSimulation = xmlService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
+        if (bidibSimulation == null)
+        {
+            logger.LogWarning("Simulation file '{Path}' (v3.0) could not be loaded!", simulationFilePath);
+            return null;
+        }
+
+        var simDef = BidibSimulationMapper.Map(bidibSimulation);
+        if (simDef != null)
+        {
+            logger.LogInformation("Loaded simulation v3.0 file '{Path}'", simulationFilePath);
+            return simDef;
+        }
+
+        logger.LogWarning("Simulation file '{Path}' (v3.0) could not be mapped!", simulationFilePath);
+        return null;
+    }
+
+    private SimulationDefinition LoadDefinitionFromXmlLegacy(string simulationFilePath)
+    {
         var result = xmlService.ValidateFile(SimulationFilePath, Namespaces.SimulationNamespaceUrl, simulationSchemaFilePath);
 
         if (result.Result != XmlValidationResult.Valid)
         {
-            logger.LogWarning("Simulation file '{SimulationFilePath}' is not valid -> {Result}!", SimulationFilePath, result.Result );
+            logger.LogWarning("Simulation file '{SimulationFilePath}' is not valid -> {Result}!", SimulationFilePath, result.Result);
             return null;
         }
 
@@ -107,8 +137,8 @@ public class SimulationFileLoader : ISimulationFileLoader
         {
             return simDef;
         }
-        
-        logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath );
+
+        logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath);
         return null;
     }
     

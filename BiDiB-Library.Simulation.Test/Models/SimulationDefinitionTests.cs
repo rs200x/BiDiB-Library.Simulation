@@ -11,11 +11,13 @@ namespace org.bidib.Net.Simulation.Test.Models;
 [TestClass]
 [TestCategory(TestCategory.UnitTest)]
 [DeploymentItem(SimulationXmlFile, TestDataFolder)]
+[DeploymentItem(Simulation30XmlFile, TestDataFolder)]
 [DeploymentItem(SimulationJsonFile, TestDataFolder)]
 public class SimulationDefinitionTests : TestClass
 {
     private const string TestDataFolder = "TestData/";
     private const string SimulationXmlFile =  TestDataFolder + "simulation.xml";
+    private const string Simulation30XmlFile =  TestDataFolder + "simulation_3_0.xml";
     private const string SimulationJsonFile = TestDataFolder + "simulation.json";
     
     [TestMethod]
@@ -29,6 +31,20 @@ public class SimulationDefinitionTests : TestClass
 
         // Assert
         Validate(definition);
+    }
+    
+    [TestMethod]
+    public void SimulationDefinition_ShouldBeDeserializable_From30Xml()
+    {
+        // Arrange
+        var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
+
+        // Act
+        var definition = xmlService.LoadFromFile<SimulationDefinition3>(Simulation30XmlFile);
+
+        // Assert
+        definition.Should().NotBeNull();
+        //Validate(definition);
     }
 
     [TestMethod]

@@ -1,0 +1,1433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bidibSimulation xmlns="http://www.bidib.org/jbidibc/simulation/nodes/3.0" xmlns:ns2="http://www.bidib.org/schema/bidib/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bidib.org/jbidibc/simulation/nodes/3.0 simulation.xsd">
+    <bidibNode address="0" className="org.bidib.wizard.simulation.IF2Simulator" manufacturerId="13" productId="132" userName="My cool IF2" productName="BiDiB-IF2" uniqueId="40532454695542250" firmwareRelease="3.14.23" protocol="0.8">
+        <ns2:features>
+            <ns2:feature featureCodeId="101" value="20"/>
+            <ns2:feature featureCodeId="106" value="3"/>
+            <ns2:feature featureCodeId="107" value="1"/>
+            <ns2:feature featureCodeId="108" value="1"/>
+            <ns2:feature featureCodeId="109" value="0"/>
+            <ns2:feature featureCodeId="110" value="1"/>
+            <ns2:feature featureCodeId="111" value="140"/>
+            <ns2:feature featureCodeId="114" value="140"/>
+            <ns2:feature featureCodeId="251" value="1"/>
+            <ns2:feature featureCodeId="252" value="24"/>
+            <ns2:feature featureCodeId="254" value="1"/>
+        </ns2:features>
+        <ns2:ports/>
+        <ns2:configurationVariables>
+            <ns2:configurationVariable name="2" value="13" description="Vendor ID"/>
+            <ns2:configurationVariable name="16" value="2" description="Voreinstellung DCC-Format: 0=DCC14, 2=DCC28, 3=DCC128"/>
+            <ns2:configurationVariable name="22" value="2" description="Accessory-Repeat"/>
+            <ns2:configurationVariable name="24" value="1" description="Function-Repeat"/>
+            <ns2:configurationVariable name="25" value="2" description="Speed-Repeat"/>
+            <ns2:configurationVariable name="87" value="16" description="DCC Preamblebits"/>
+            <ns2:configurationVariable name="88" value="4" description="Modell-Uhr (DCC Fast Clock)"/>
+        </ns2:configurationVariables>
+        <subNodes>
+            <bidibNode address="1" className="org.bidib.wizard.simulation.GBMboostNodeSimulator" manufacturerId="13" productId="103" userName="Node Schattenbahnhof" productName="GBMBoost Node" uniqueId="18577406025565930" firmwareRelease="2.07.01" protocol="0.7">
+                <ns2:features>
+                    <ns2:feature featureCodeId="0" value="32"/>
+                    <ns2:feature featureCodeId="1" value="1"/>
+                    <ns2:feature featureCodeId="2" value="1"/>
+                    <ns2:feature featureCodeId="3" value="0"/>
+                    <ns2:feature featureCodeId="8" value="1"/>
+                    <ns2:feature featureCodeId="9" value="1"/>
+                    <ns2:feature featureCodeId="10" value="1"/>
+                    <ns2:feature featureCodeId="11" value="1"/>
+                    <ns2:feature featureCodeId="12" value="100"/>
+                    <ns2:feature featureCodeId="13" value="1"/>
+                    <ns2:feature featureCodeId="14" value="1"/>
+                    <ns2:feature featureCodeId="17" value="1"/>
+                    <ns2:feature featureCodeId="18" value="1"/>
+                    <ns2:feature featureCodeId="19" value="8"/>
+                    <ns2:feature featureCodeId="20" value="30"/>
+                    <ns2:feature featureCodeId="21" value="1"/>
+                    <ns2:feature featureCodeId="22" value="155"/>
+                    <ns2:feature featureCodeId="23" value="200"/>
+                    <ns2:feature featureCodeId="26" value="0"/>
+                    <ns2:feature featureCodeId="27" value="0"/>
+                    <ns2:feature featureCodeId="28" value="20"/>
+                    <ns2:feature featureCodeId="29" value="0"/>
+                    <ns2:feature featureCodeId="107" value="0"/>
+                    <ns2:feature featureCodeId="252" value="24"/>
+                    <ns2:feature featureCodeId="254" value="1"/>
+                </ns2:features>
+                <ns2:feedbackPorts>
+                    <ns2:feedbackPort number="0" name="FeedbackPort_0"/>
+                    <ns2:feedbackPort number="1" name="FeedbackPort_1"/>
+                    <ns2:feedbackPort number="2" name="FeedbackPort_2"/>
+                    <ns2:feedbackPort number="3" name="FeedbackPort_3"/>
+                    <ns2:feedbackPort number="4" name="FeedbackPort_4"/>
+                    <ns2:feedbackPort number="5" name="FeedbackPort_5"/>
+                    <ns2:feedbackPort number="6" name="FeedbackPort_6"/>
+                    <ns2:feedbackPort number="7" name="FeedbackPort_7"/>
+                    <ns2:feedbackPort number="8" name="FeedbackPort_8"/>
+                    <ns2:feedbackPort number="9" name="FeedbackPort_9"/>
+                    <ns2:feedbackPort number="10" name="FeedbackPort_10"/>
+                    <ns2:feedbackPort number="11" name="FeedbackPort_11"/>
+                    <ns2:feedbackPort number="12" name="FeedbackPort_12"/>
+                    <ns2:feedbackPort number="13" name="FeedbackPort_13"/>
+                    <ns2:feedbackPort number="14" name="FeedbackPort_14"/>
+                    <ns2:feedbackPort number="15" name="FeedbackPort_15"/>
+                    <ns2:feedbackPort number="16" name="FeedbackPort_16"/>
+                    <ns2:feedbackPort number="17" name="FeedbackPort_17"/>
+                    <ns2:feedbackPort number="18" name="FeedbackPort_18"/>
+                    <ns2:feedbackPort number="19" name="FeedbackPort_19"/>
+                    <ns2:feedbackPort number="20" name="FeedbackPort_20"/>
+                    <ns2:feedbackPort number="21" name="FeedbackPort_21"/>
+                    <ns2:feedbackPort number="22" name="FeedbackPort_22"/>
+                    <ns2:feedbackPort number="23" name="FeedbackPort_23"/>
+                    <ns2:feedbackPort number="24" name="FeedbackPort_24"/>
+                    <ns2:feedbackPort number="25" name="FeedbackPort_25"/>
+                    <ns2:feedbackPort number="26" name="FeedbackPort_26"/>
+                    <ns2:feedbackPort number="27" name="FeedbackPort_27"/>
+                    <ns2:feedbackPort number="28" name="FeedbackPort_28"/>
+                    <ns2:feedbackPort number="29" name="FeedbackPort_29"/>
+                    <ns2:feedbackPort number="30" name="FeedbackPort_30"/>
+                    <ns2:feedbackPort number="31" name="FeedbackPort_31"/>
+                </ns2:feedbackPorts>
+                <ns2:ports/>
+                <ns2:configurationVariables>
+                    <ns2:configurationVariable name="1" value="0" description="Parser Modus"/>
+                    <ns2:configurationVariable name="2" value="13" description="DCC Herstellerkennung"/>
+                    <ns2:configurationVariable name="3" value="102" description="Produkt-ID 1"/>
+                    <ns2:configurationVariable name="4" value="2" description="Produkt-ID 2"/>
+                    <ns2:configurationVariable name="5" value="1" description="Serien-Nr. 1"/>
+                    <ns2:configurationVariable name="6" value="2" description="Serien-Nr. 2"/>
+                    <ns2:configurationVariable name="7" value="0" description="Jumper"/>
+                    <ns2:configurationVariable name="8" value="0" description="Extended control: Generiert zus. Feedback Byte für Booster/GBM Fehler"/>
+                    <ns2:configurationVariable name="9" value="0" description="extended_didl: Generiert zus. s88 Byte für Booster/GBM Fehler"/>
+                    <ns2:configurationVariable name="10" value="0" description="extended_didh: Generiert zus. s88 Byte für Booster/GBM Fehler"/>
+                    <ns2:configurationVariable name="11" value="0" description="xp_slot_mode: Automatisch oder manuel"/>
+                    <ns2:configurationVariable name="12" value="10" description="xp_slot_addr: Adresse 1..31"/>
+                    <ns2:configurationVariable name="15" value="5" description="Booster HW-Fehler Ignorierzeit [ms], sofortiges Wiedereinschalten bei Überstrommeldung der Hardware. Achtung: Vergrößern kann zu Schäden an der Anlage führen"/>
+                    <ns2:configurationVariable name="16" value="3" description="Booster Wiedereinschaltungen: 0=nie, 1...249 Anzahl Versuche, &gt;250=immer"/>
+                    <ns2:configurationVariable name="18" value="0" description="Strombegrenzung: 0=durch Feature festgelegt"/>
+                    <ns2:configurationVariable name="23" value="0" description="Temperaturoffset: 0=standard, positiv: Korrektur zu höheren Werten"/>
+                    <ns2:configurationVariable name="10001" value="1" description="Dekoderadresse (low)"/>
+                    <ns2:configurationVariable name="10007" value="30" description="Vendor GBM16T"/>
+                    <ns2:configurationVariable name="10009" value="128" description="Dekoderadresse (high)"/>
+                    <ns2:configurationVariable name="10036" value="1" description="0: keine Stromquelle, 1: 10mA, wenn kein DCC"/>
+                    <ns2:configurationVariable name="10037" value="5" description="Gedulteter Offset ADC"/>
+                    <ns2:configurationVariable name="10038" value="5" description="Channel 1 Filter"/>
+                    <ns2:configurationVariable name="10039" value="2" description="Channel 2 Filter"/>
+                    <ns2:configurationVariable name="10040" value="16" description="Channel for Accessory"/>
+                    <ns2:configurationVariable name="10042" value="5" description="Störungsunterdrückung"/>
+                    <ns2:configurationVariable name="10043" value="15" description="Memory (Einheit 100ms)"/>
+                    <ns2:configurationVariable name="10044" value="16" description="Ansprechschwelle (DCC an)"/>
+                    <ns2:configurationVariable name="10045" value="8" description="Ansprechschwelle (DCC aus)"/>
+                    <ns2:configurationVariable name="10046" value="3" description="Kehrschleife Modus"/>
+                    <ns2:configurationVariable name="10047" value="0" description="Kehrschleife On Low"/>
+                    <ns2:configurationVariable name="10048" value="0" description="Kehrschleife On High"/>
+                    <ns2:configurationVariable name="10049" value="0" description="Kehrschleife Off Low"/>
+                    <ns2:configurationVariable name="10050" value="0" description="Kehrschleife Off High"/>
+                    <ns2:configurationVariable name="10051" value="3" description="Kehrschleife aktuelle Stellung"/>
+                    <ns2:configurationVariable name="10052" value="87" description="Maßstab"/>
+                    <ns2:configurationVariable name="10053" value="232" description="Länge [mm] (low)"/>
+                    <ns2:configurationVariable name="10054" value="3" description="Länge [mm] (high)"/>
+                    <ns2:configurationVariable name="10055" value="2" description="Startmelder (low)"/>
+                    <ns2:configurationVariable name="10056" value="0" description="Startmelder (high)"/>
+                    <ns2:configurationVariable name="10057" value="4" description="Stopmelder (low)"/>
+                    <ns2:configurationVariable name="10058" value="0" description="Stopmelder (high)"/>
+                    <ns2:configurationVariable name="10059" value="255" description="Inhibit On, Addr (Low)"/>
+                    <ns2:configurationVariable name="10060" value="255" description="Inhibit On, Addr (High)"/>
+                    <ns2:configurationVariable name="10061" value="0" description="Inhibit On, aktueller Zustand"/>
+                    <ns2:configurationVariable name="10062" value="255" description="Inhibit Off, Addr (Low)"/>
+                    <ns2:configurationVariable name="10063" value="255" description="Inhibit Off, Addr (High)"/>
+                    <ns2:configurationVariable name="10064" value="0" description="Inhibit Off, aktueller Zustand"/>
+                    <ns2:configurationVariable name="10065" value="0" description="Kehrschleife Prio Low"/>
+                    <ns2:configurationVariable name="10066" value="0" description="Kehrschleife Prio High"/>
+                    <ns2:configurationVariable name="10070" value="85" description="Kalibrierung gültig"/>
+                    <ns2:configurationVariable name="30001" value="1" description="Dekoderadresse (low)"/>
+                    <ns2:configurationVariable name="30007" value="27" description="Vendor GBM16T"/>
+                    <ns2:configurationVariable name="30009" value="128" description="Dekoderadresse (high)"/>
+                    <ns2:configurationVariable name="30036" value="1" description="0: keine Stromquelle, 1: 10mA, wenn kein DCC"/>
+                    <ns2:configurationVariable name="30037" value="5" description="Gedulteter Offset ADC"/>
+                    <ns2:configurationVariable name="30038" value="5" description="Channel 1 Filter"/>
+                    <ns2:configurationVariable name="30039" value="2" description="Channel 2 Filter"/>
+                    <ns2:configurationVariable name="30040" value="16" description="Channel for Accessory"/>
+                    <ns2:configurationVariable name="30042" value="5" description="Störungsunterdrückung"/>
+                    <ns2:configurationVariable name="30043" value="15" description="Memory (Einheit 100ms)"/>
+                    <ns2:configurationVariable name="30044" value="16" description="Ansprechschwelle (DCC an)"/>
+                    <ns2:configurationVariable name="30045" value="8" description="Ansprechschwelle (DCC aus)"/>
+                    <ns2:configurationVariable name="30046" value="3" description="Kehrschleife Modus"/>
+                    <ns2:configurationVariable name="30047" value="0" description="Kehrschleife On Low"/>
+                    <ns2:configurationVariable name="30048" value="0" description="Kehrschleife On High"/>
+                    <ns2:configurationVariable name="30049" value="0" description="Kehrschleife Off Low"/>
+                    <ns2:configurationVariable name="30050" value="0" description="Kehrschleife Off High"/>
+                    <ns2:configurationVariable name="30051" value="0" description="Kehrschleife aktuelle Stellung"/>
+                    <ns2:configurationVariable name="30052" value="87" description="Maßstab"/>
+                    <ns2:configurationVariable name="30053" value="232" description="Länge [mm] (low)"/>
+                    <ns2:configurationVariable name="30054" value="3" description="Länge [mm] (high)"/>
+                    <ns2:configurationVariable name="30055" value="2" description="Startmelder (low)"/>
+                    <ns2:configurationVariable name="30056" value="0" description="Startmelder (high)"/>
+                    <ns2:configurationVariable name="30057" value="4" description="Stopmelder (low)"/>
+                    <ns2:configurationVariable name="30058" value="0" description="Stopmelder (high)"/>
+                    <ns2:configurationVariable name="30059" value="255" description="Inhibit On, Addr (Low)"/>
+                    <ns2:configurationVariable name="30060" value="255" description="Inhibit On, Addr (High)"/>
+                    <ns2:configurationVariable name="30061" value="0" description="Inhibit On, aktueller Zustand"/>
+                    <ns2:configurationVariable name="30062" value="255" description="Inhibit Off, Addr (Low)"/>
+                    <ns2:configurationVariable name="30063" value="255" description="Inhibit Off, Addr (High)"/>
+                    <ns2:configurationVariable name="30064" value="0" description="Inhibit Off, aktueller Zustand"/>
+                    <ns2:configurationVariable name="30065" value="0" description="Kehrschleife Prio Low"/>
+                    <ns2:configurationVariable name="30066" value="0" description="Kehrschleife Prio High"/>
+                    <ns2:configurationVariable name="30070" value="85" description="Kalibrierung gültig"/>
+                </ns2:configurationVariables>
+            </bidibNode>
+            <bidibNode address="2" className="org.bidib.wizard.simulation.NeoControlSimulator" manufacturerId="13" productId="206" userName="186.1 Weizenfeld" productName="Neo_Signal" uniqueId="19421832683720448" firmwareRelease="1.07.00" protocol="0.8">
+                <ns2:features>
+                    <ns2:feature featureCodeId="0" value="8"/>
+                    <ns2:feature featureCodeId="1" value="1"/>
+                    <ns2:feature featureCodeId="2" value="1"/>
+                    <ns2:feature featureCodeId="3" value="20"/>
+                    <ns2:feature featureCodeId="30" value="1"/>
+                    <ns2:feature featureCodeId="40" value="42"/>
+                    <ns2:feature featureCodeId="41" value="0"/>
+                    <ns2:feature featureCodeId="42" value="8"/>
+                    <ns2:feature featureCodeId="50" value="8"/>
+                    <ns2:feature featureCodeId="51" value="1"/>
+                    <ns2:feature featureCodeId="52" value="8"/>
+                    <ns2:feature featureCodeId="53" value="108"/>
+                    <ns2:feature featureCodeId="60" value="2"/>
+                    <ns2:feature featureCodeId="61" value="80"/>
+                    <ns2:feature featureCodeId="62" value="80"/>
+                    <ns2:feature featureCodeId="63" value="12"/>
+                    <ns2:feature featureCodeId="64" value="1"/>
+                    <ns2:feature featureCodeId="65" value="0"/>
+                    <ns2:feature featureCodeId="66" value="1"/>
+                    <ns2:feature featureCodeId="67" value="0"/>
+                    <ns2:feature featureCodeId="70" value="0"/>
+                    <ns2:feature featureCodeId="252" value="24"/>
+                    <ns2:feature featureCodeId="254" value="1"/>
+                </ns2:features>
+                <ns2:feedbackPorts>
+                    <ns2:feedbackPort number="0" name=""/>
+                    <ns2:feedbackPort number="1" name="Belegtmelder_1"/>
+                    <ns2:feedbackPort number="2" name="Belegtmelder_2"/>
+                    <ns2:feedbackPort number="3" name="Belegtmelder_3"/>
+                    <ns2:feedbackPort number="4" name="Belegtmelder_4"/>
+                    <ns2:feedbackPort number="5" name="Belegtmelder_5"/>
+                    <ns2:feedbackPort number="6" name="Belegtmelder_6"/>
+                    <ns2:feedbackPort number="7" name="Belegtmelder_7"/>
+                </ns2:feedbackPorts>
+                <ns2:ports>
+                    <ns2:port xsi:type="ns2:InputKey" number="0" name="Gleiskontakt WD" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="1" name="Gleiskontakt A" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="2" name="" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="3" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="4" name="" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="5" name="" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="6" name="" disabled="false"/>
+                    <ns2:port xsi:type="ns2:InputKey" number="7" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="200" dimmingDownSpeed="10" dimmingUpSpeed="10" number="0" name="Signal A grün" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="200" dimmingDownSpeed="10" dimmingUpSpeed="10" number="1" name="Signal A rot" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="200" dimmingDownSpeed="10" dimmingUpSpeed="10" number="2" name="Signal A gelb" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="3" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="4" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="5" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="6" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="7" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="8" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="9" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="10" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="11" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="12" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="13" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="14" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="15" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="16" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="17" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="18" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="19" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="20" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="21" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="22" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="23" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="24" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="25" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="26" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="27" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="28" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="29" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="30" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="31" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="32" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="33" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="34" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="35" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="36" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="37" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="38" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="39" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="40" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="41" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="42" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="43" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="44" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="45" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="46" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="47" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="48" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="49" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="50" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="51" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="52" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="53" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="54" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="55" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="56" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="57" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="58" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="59" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="60" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="61" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="62" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="63" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="64" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="65" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="66" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="67" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="68" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="69" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="70" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="71" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="72" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="73" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="74" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="75" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="76" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="77" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="78" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="79" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="80" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="81" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="82" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="83" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="84" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="85" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="86" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="87" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="88" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="89" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="90" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="91" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="92" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="93" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="94" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="95" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="96" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="97" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="98" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="99" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="100" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="101" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="102" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="103" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="104" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="105" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="106" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputLight" brightnessOff="0" brightnessOn="255" dimmingDownSpeed="70" dimmingUpSpeed="70" number="107" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="0" name="Fahrstrom A" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="1" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="2" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="3" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="4" name="" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="5" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="6" disabled="false"/>
+                    <ns2:port xsi:type="ns2:OutputSwitch" number="7" disabled="false"/>
+                </ns2:ports>
+                <ns2:macros>
+                    <ns2:macro number="0" name="Signal A grün">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="1" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="2" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="1"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="2"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimUp" delay="15" outputNumber="0"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="1" name="Signal A rot">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="0" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="2" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="1"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="2"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimUp" delay="15" outputNumber="1"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="2" name="Signal A grün-gelb">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="0" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="1" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="1"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimDown" delay="0" outputNumber="2"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimUp" delay="15" outputNumber="0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputLight" function="DimUp" delay="0" outputNumber="2"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="3" name="Fahrstrom A aus">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="4" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputSwitch" function="Off" delay="0" outputNumber="0"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="4" name="Fahrstrom A ein">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="50"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="3" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointOutputSwitch" function="On" delay="0" outputNumber="0"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="5" name="Gleiskontakt WD belegt">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="0"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointInput" inputNumber="0" function="WaitFor1"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointFlag" flagNumber="0" function="Set"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="6" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="6" function="Start"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="6" name="Gleiskontakt WD frei">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="50"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointInput" inputNumber="0" function="WaitFor0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointDelay" delay="2" function="Fixed"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointFlag" flagNumber="0" function="Reset"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="7" name="Gleiskontakt A belegt">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="0"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointInput" inputNumber="1" function="WaitFor1"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointFlag" flagNumber="1" function="Set"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="8" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="8" function="Start"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="8" name="Gleiskontakt A frei">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="50"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointInput" inputNumber="1" function="WaitFor0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointDelay" delay="2" function="Fixed"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointFlag" flagNumber="1" function="Reset"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="9" name="Stoppstelle A Fahrt">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="10" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="11" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="0" function="Start"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointDelay" delay="17" function="Fixed"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="4" function="Start"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="10" name="Stoppstelle A Halt">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="9" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="11" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="1" function="Start"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointDelay" delay="17" function="Fixed"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointAccessoryNotification" function="Okay"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointFlag" flagNumber="1" function="Query0"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointInput" inputNumber="1" function="WaitFor1"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="3" function="Start"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="11" name="Stoppstelle A Halt erwarten">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                        <ns2:macroPoints>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="9" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="10" function="Stop"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="2" function="Start"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointDelay" delay="17" function="Fixed"/>
+                            <ns2:macroPoint xsi:type="ns2:MacroPointMacro" macroNumber="4" function="Start"/>
+                        </ns2:macroPoints>
+                    </ns2:macro>
+                    <ns2:macro number="12">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="13">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="14">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="15">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="16">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="17">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="18">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="19">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="20">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="21">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="22">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="23">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="24">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="25">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="26">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="27">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="28">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="29">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="30">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="31">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="32">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="33">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="34">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="35">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="36">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="37">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="38">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="39">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="40">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="41">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="42">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="43">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="44">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="45">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="46">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="47">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="48">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="49">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="50">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="51">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="52">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="53">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="54">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="55">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="56">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="57">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="58">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="59">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="60">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="61">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="62">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="63">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="64">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="65">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="66">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="67">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="68">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="69">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="70">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="71">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="72">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="73">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="74">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="75">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="76">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="77">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="78">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                    <ns2:macro number="79">
+                        <ns2:macroParameters>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterSlowdown" speed="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterRepeat" repetitions="1"/>
+                            <ns2:macroParameter xsi:type="ns2:MacroParameterClockStart" isEnabled="false"/>
+                        </ns2:macroParameters>
+                    </ns2:macro>
+                </ns2:macros>
+                <ns2:accessories>
+                    <ns2:accessory number="0" name="Signal A" startupState="0">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="Fahrt" macroNumber="0"/>
+                            <ns2:aspect number="1" name="Halt" macroNumber="1"/>
+                            <ns2:aspect number="2" name="Halt erwarten" macroNumber="2"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                    <ns2:accessory number="1" name="Fahrstrom A" startupState="1">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="aus" macroNumber="3"/>
+                            <ns2:aspect number="1" name="ein" macroNumber="4"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                    <ns2:accessory number="2" name="Gleiskontakt WD" startupState="0">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="belegt" macroNumber="5"/>
+                            <ns2:aspect number="1" name="frei" macroNumber="6"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                    <ns2:accessory number="3" name="Gleiskontakt A" startupState="0">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="belegt" macroNumber="7"/>
+                            <ns2:aspect number="1" name="frei" macroNumber="8"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                    <ns2:accessory number="4" name="Stoppstelle A" startupState="255">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="Fahrt" macroNumber="9"/>
+                            <ns2:aspect number="1" name="Halt" macroNumber="10"/>
+                            <ns2:aspect number="2" name="Halt erwarten" macroNumber="11"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                    <ns2:accessory number="5" startupState="254"/>
+                    <ns2:accessory number="6" startupState="254"/>
+                    <ns2:accessory number="7" startupState="255"/>
+                    <ns2:accessory number="8" startupState="255"/>
+                    <ns2:accessory number="9" startupState="254"/>
+                    <ns2:accessory number="10" startupState="254"/>
+                    <ns2:accessory number="11" startupState="254"/>
+                    <ns2:accessory number="12" startupState="254"/>
+                    <ns2:accessory number="13" startupState="254"/>
+                    <ns2:accessory number="14" startupState="254"/>
+                    <ns2:accessory number="15" startupState="254"/>
+                    <ns2:accessory number="16" startupState="254"/>
+                    <ns2:accessory number="17" startupState="254"/>
+                    <ns2:accessory number="18" startupState="254"/>
+                    <ns2:accessory number="19" startupState="254"/>
+                    <ns2:accessory number="20" startupState="254"/>
+                    <ns2:accessory number="21" startupState="254"/>
+                    <ns2:accessory number="22" startupState="254"/>
+                    <ns2:accessory number="23" startupState="254"/>
+                    <ns2:accessory number="24" startupState="254"/>
+                    <ns2:accessory number="25" startupState="254"/>
+                    <ns2:accessory number="26" startupState="254"/>
+                    <ns2:accessory number="27" startupState="254"/>
+                    <ns2:accessory number="28" startupState="254"/>
+                    <ns2:accessory number="29" startupState="254"/>
+                    <ns2:accessory number="30" startupState="254"/>
+                    <ns2:accessory number="31" startupState="254"/>
+                    <ns2:accessory number="32" startupState="255"/>
+                    <ns2:accessory number="33" startupState="254"/>
+                    <ns2:accessory number="34" startupState="254"/>
+                    <ns2:accessory number="35" startupState="254"/>
+                    <ns2:accessory number="36" startupState="254"/>
+                    <ns2:accessory number="37" startupState="254"/>
+                    <ns2:accessory number="38" startupState="254"/>
+                    <ns2:accessory number="39" startupState="254"/>
+                    <ns2:accessory number="40" name="Setze Helligkeit für Stripe A">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="Aus"/>
+                            <ns2:aspect number="1" name="Faktor   3% (  1/32)"/>
+                            <ns2:aspect number="2" name="Faktor   6% (  2/32)"/>
+                            <ns2:aspect number="3" name="Faktor   9% (  3/32)"/>
+                            <ns2:aspect number="4" name="Faktor  13% (  4/32)"/>
+                            <ns2:aspect number="5" name="Faktor  16% (  5/32)"/>
+                            <ns2:aspect number="6" name="Faktor  19% (  6/32)"/>
+                            <ns2:aspect number="7" name="Faktor  22% (  7/32)"/>
+                            <ns2:aspect number="8" name="Faktor  25% (  8/32)"/>
+                            <ns2:aspect number="9" name="Faktor  28% (  9/32)"/>
+                            <ns2:aspect number="10" name="Faktor  31% ( 10/32)"/>
+                            <ns2:aspect number="11" name="Faktor  34% ( 11/32)"/>
+                            <ns2:aspect number="12" name="Faktor  38% ( 12/32)"/>
+                            <ns2:aspect number="13" name="Faktor  41% ( 13/32)"/>
+                            <ns2:aspect number="14" name="Faktor  44% ( 14/32)"/>
+                            <ns2:aspect number="15" name="Faktor  47% ( 15/32)"/>
+                            <ns2:aspect number="16" name="Faktor  50% ( 16/32)"/>
+                            <ns2:aspect number="17" name="Faktor  53% ( 17/32)"/>
+                            <ns2:aspect number="18" name="Faktor  56% ( 18/32)"/>
+                            <ns2:aspect number="19" name="Faktor  59% ( 19/32)"/>
+                            <ns2:aspect number="20" name="Faktor  63% ( 20/32)"/>
+                            <ns2:aspect number="21" name="Faktor  66% ( 21/32)"/>
+                            <ns2:aspect number="22" name="Faktor  69% ( 22/32)"/>
+                            <ns2:aspect number="23" name="Faktor  72% ( 23/32)"/>
+                            <ns2:aspect number="24" name="Faktor  75% ( 24/32)"/>
+                            <ns2:aspect number="25" name="Faktor  78% ( 25/32)"/>
+                            <ns2:aspect number="26" name="Faktor  81% ( 26/32)"/>
+                            <ns2:aspect number="27" name="Faktor  84% ( 27/32)"/>
+                            <ns2:aspect number="28" name="Faktor  88% ( 28/32)"/>
+                            <ns2:aspect number="29" name="Faktor  91% ( 29/32)"/>
+                            <ns2:aspect number="30" name="Faktor  94% ( 30/32)"/>
+                            <ns2:aspect number="31" name="Faktor  97% ( 31/32)"/>
+                            <ns2:aspect number="32" name="Faktor 100% ( 32/32)"/>
+                            <ns2:aspect number="33" name="Faktor 103% ( 33/32)"/>
+                            <ns2:aspect number="34" name="Faktor 106% ( 34/32)"/>
+                            <ns2:aspect number="35" name="Faktor 109% ( 35/32)"/>
+                            <ns2:aspect number="36" name="Faktor 113% ( 36/32)"/>
+                            <ns2:aspect number="37" name="Faktor 116% ( 37/32)"/>
+                            <ns2:aspect number="38" name="Faktor 119% ( 38/32)"/>
+                            <ns2:aspect number="39" name="Faktor 122% ( 39/32)"/>
+                            <ns2:aspect number="40" name="Faktor 125% ( 40/32)"/>
+                            <ns2:aspect number="41" name="Faktor 128% ( 41/32)"/>
+                            <ns2:aspect number="42" name="Faktor 131% ( 42/32)"/>
+                            <ns2:aspect number="43" name="Faktor 134% ( 43/32)"/>
+                            <ns2:aspect number="44" name="Faktor 138% ( 44/32)"/>
+                            <ns2:aspect number="45" name="Faktor 141% ( 45/32)"/>
+                            <ns2:aspect number="46" name="Faktor 144% ( 46/32)"/>
+                            <ns2:aspect number="47" name="Faktor 147% ( 47/32)"/>
+                            <ns2:aspect number="48" name="Faktor 150% ( 48/32)"/>
+                            <ns2:aspect number="49" name="Faktor 153% ( 49/32)"/>
+                            <ns2:aspect number="50" name="Faktor 156% ( 50/32)"/>
+                            <ns2:aspect number="51" name="Faktor 159% ( 51/32)"/>
+                            <ns2:aspect number="52" name="Faktor 163% ( 52/32)"/>
+                            <ns2:aspect number="53" name="Faktor 166% ( 53/32)"/>
+                            <ns2:aspect number="54" name="Faktor 169% ( 54/32)"/>
+                            <ns2:aspect number="55" name="Faktor 172% ( 55/32)"/>
+                            <ns2:aspect number="56" name="Faktor 175% ( 56/32)"/>
+                            <ns2:aspect number="57" name="Faktor 178% ( 57/32)"/>
+                            <ns2:aspect number="58" name="Faktor 181% ( 58/32)"/>
+                            <ns2:aspect number="59" name="Faktor 184% ( 59/32)"/>
+                            <ns2:aspect number="60" name="Faktor 188% ( 60/32)"/>
+                            <ns2:aspect number="61" name="Faktor 191% ( 61/32)"/>
+                            <ns2:aspect number="62" name="Faktor 194% ( 62/32)"/>
+                            <ns2:aspect number="63" name="Faktor 197% ( 63/32)"/>
+                            <ns2:aspect number="64" name="Faktor 200% ( 64/32)"/>
+                            <ns2:aspect number="65" name="Faktor 203% ( 65/32)"/>
+                            <ns2:aspect number="66" name="Faktor 206% ( 66/32)"/>
+                            <ns2:aspect number="67" name="Faktor 209% ( 67/32)"/>
+                            <ns2:aspect number="68" name="Faktor 213% ( 68/32)"/>
+                            <ns2:aspect number="69" name="Faktor 216% ( 69/32)"/>
+                            <ns2:aspect number="70" name="Faktor 219% ( 70/32)"/>
+                            <ns2:aspect number="71" name="Faktor 222% ( 71/32)"/>
+                            <ns2:aspect number="72" name="Faktor 225% ( 72/32)"/>
+                            <ns2:aspect number="73" name="Faktor 228% ( 73/32)"/>
+                            <ns2:aspect number="74" name="Faktor 231% ( 74/32)"/>
+                            <ns2:aspect number="75" name="Faktor 234% ( 75/32)"/>
+                            <ns2:aspect number="76" name="Faktor 238% ( 76/32)"/>
+                            <ns2:aspect number="77" name="Faktor 241% ( 77/32)"/>
+                            <ns2:aspect number="78" name="Faktor 244% ( 78/32)"/>
+                            <ns2:aspect number="79" name="Faktor 247% ( 79/32)"/>
+                            <ns2:aspect number="80" name="Faktor 250% ( 80/32)"/>
+                            <ns2:aspect number="81" name="Faktor 253% ( 81/32)"/>
+                            <ns2:aspect number="82" name="Faktor 256% ( 82/32)"/>
+                            <ns2:aspect number="83" name="Faktor 259% ( 83/32)"/>
+                            <ns2:aspect number="84" name="Faktor 263% ( 84/32)"/>
+                            <ns2:aspect number="85" name="Faktor 266% ( 85/32)"/>
+                            <ns2:aspect number="86" name="Faktor 269% ( 86/32)"/>
+                            <ns2:aspect number="87" name="Faktor 272% ( 87/32)"/>
+                            <ns2:aspect number="88" name="Faktor 275% ( 88/32)"/>
+                            <ns2:aspect number="89" name="Faktor 278% ( 89/32)"/>
+                            <ns2:aspect number="90" name="Faktor 281% ( 90/32)"/>
+                            <ns2:aspect number="91" name="Faktor 284% ( 91/32)"/>
+                            <ns2:aspect number="92" name="Faktor 288% ( 92/32)"/>
+                            <ns2:aspect number="93" name="Faktor 291% ( 93/32)"/>
+                            <ns2:aspect number="94" name="Faktor 294% ( 94/32)"/>
+                            <ns2:aspect number="95" name="Faktor 297% ( 95/32)"/>
+                            <ns2:aspect number="96" name="Faktor 300% ( 96/32)"/>
+                            <ns2:aspect number="97" name="Faktor 303% ( 97/32)"/>
+                            <ns2:aspect number="98" name="Faktor 306% ( 98/32)"/>
+                            <ns2:aspect number="99" name="Faktor 309% ( 99/32)"/>
+                            <ns2:aspect number="100" name="Faktor 313% (100/32)"/>
+                            <ns2:aspect number="101" name="Faktor 316% (101/32)"/>
+                            <ns2:aspect number="102" name="Faktor 319% (102/32)"/>
+                            <ns2:aspect number="103" name="Faktor 322% (103/32)"/>
+                            <ns2:aspect number="104" name="Faktor 325% (104/32)"/>
+                            <ns2:aspect number="105" name="Faktor 328% (105/32)"/>
+                            <ns2:aspect number="106" name="Faktor 331% (106/32)"/>
+                            <ns2:aspect number="107" name="Faktor 334% (107/32)"/>
+                            <ns2:aspect number="108" name="Faktor 338% (108/32)"/>
+                            <ns2:aspect number="109" name="Faktor 341% (109/32)"/>
+                            <ns2:aspect number="110" name="Faktor 344% (110/32)"/>
+                            <ns2:aspect number="111" name="Faktor 347% (111/32)"/>
+                            <ns2:aspect number="112" name="Faktor 350% (112/32)"/>
+                            <ns2:aspect number="113" name="Faktor 353% (113/32)"/>
+                            <ns2:aspect number="114" name="Faktor 356% (114/32)"/>
+                            <ns2:aspect number="115" name="Faktor 359% (115/32)"/>
+                            <ns2:aspect number="116" name="Faktor 363% (116/32)"/>
+                            <ns2:aspect number="117" name="Faktor 366% (117/32)"/>
+                            <ns2:aspect number="118" name="Faktor 369% (118/32)"/>
+                            <ns2:aspect number="119" name="Faktor 372% (119/32)"/>
+                            <ns2:aspect number="120" name="Faktor 375% (120/32)"/>
+                            <ns2:aspect number="121" name="Faktor 378% (121/32)"/>
+                            <ns2:aspect number="122" name="Faktor 381% (122/32)"/>
+                            <ns2:aspect number="123" name="Faktor 384% (123/32)"/>
+                            <ns2:aspect number="124" name="Faktor 388% (124/32)"/>
+                            <ns2:aspect number="125" name="Faktor 391% (125/32)"/>
+                            <ns2:aspect number="126" name="Faktor 394% (126/32)"/>
+                            <ns2:aspect number="127" name="Faktor 797% (255/32)"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                    <ns2:accessory number="41" name="Setze Helligkeit für Stripe B">
+                        <ns2:aspects>
+                            <ns2:aspect number="0" name="Aus"/>
+                            <ns2:aspect number="1" name="Faktor   3% (  1/32)"/>
+                            <ns2:aspect number="2" name="Faktor   6% (  2/32)"/>
+                            <ns2:aspect number="3" name="Faktor   9% (  3/32)"/>
+                            <ns2:aspect number="4" name="Faktor  13% (  4/32)"/>
+                            <ns2:aspect number="5" name="Faktor  16% (  5/32)"/>
+                            <ns2:aspect number="6" name="Faktor  19% (  6/32)"/>
+                            <ns2:aspect number="7" name="Faktor  22% (  7/32)"/>
+                            <ns2:aspect number="8" name="Faktor  25% (  8/32)"/>
+                            <ns2:aspect number="9" name="Faktor  28% (  9/32)"/>
+                            <ns2:aspect number="10" name="Faktor  31% ( 10/32)"/>
+                            <ns2:aspect number="11" name="Faktor  34% ( 11/32)"/>
+                            <ns2:aspect number="12" name="Faktor  38% ( 12/32)"/>
+                            <ns2:aspect number="13" name="Faktor  41% ( 13/32)"/>
+                            <ns2:aspect number="14" name="Faktor  44% ( 14/32)"/>
+                            <ns2:aspect number="15" name="Faktor  47% ( 15/32)"/>
+                            <ns2:aspect number="16" name="Faktor  50% ( 16/32)"/>
+                            <ns2:aspect number="17" name="Faktor  53% ( 17/32)"/>
+                            <ns2:aspect number="18" name="Faktor  56% ( 18/32)"/>
+                            <ns2:aspect number="19" name="Faktor  59% ( 19/32)"/>
+                            <ns2:aspect number="20" name="Faktor  63% ( 20/32)"/>
+                            <ns2:aspect number="21" name="Faktor  66% ( 21/32)"/>
+                            <ns2:aspect number="22" name="Faktor  69% ( 22/32)"/>
+                            <ns2:aspect number="23" name="Faktor  72% ( 23/32)"/>
+                            <ns2:aspect number="24" name="Faktor  75% ( 24/32)"/>
+                            <ns2:aspect number="25" name="Faktor  78% ( 25/32)"/>
+                            <ns2:aspect number="26" name="Faktor  81% ( 26/32)"/>
+                            <ns2:aspect number="27" name="Faktor  84% ( 27/32)"/>
+                            <ns2:aspect number="28" name="Faktor  88% ( 28/32)"/>
+                            <ns2:aspect number="29" name="Faktor  91% ( 29/32)"/>
+                            <ns2:aspect number="30" name="Faktor  94% ( 30/32)"/>
+                            <ns2:aspect number="31" name="Faktor  97% ( 31/32)"/>
+                            <ns2:aspect number="32" name="Faktor 100% ( 32/32)"/>
+                            <ns2:aspect number="33" name="Faktor 103% ( 33/32)"/>
+                            <ns2:aspect number="34" name="Faktor 106% ( 34/32)"/>
+                            <ns2:aspect number="35" name="Faktor 109% ( 35/32)"/>
+                            <ns2:aspect number="36" name="Faktor 113% ( 36/32)"/>
+                            <ns2:aspect number="37" name="Faktor 116% ( 37/32)"/>
+                            <ns2:aspect number="38" name="Faktor 119% ( 38/32)"/>
+                            <ns2:aspect number="39" name="Faktor 122% ( 39/32)"/>
+                            <ns2:aspect number="40" name="Faktor 125% ( 40/32)"/>
+                            <ns2:aspect number="41" name="Faktor 128% ( 41/32)"/>
+                            <ns2:aspect number="42" name="Faktor 131% ( 42/32)"/>
+                            <ns2:aspect number="43" name="Faktor 134% ( 43/32)"/>
+                            <ns2:aspect number="44" name="Faktor 138% ( 44/32)"/>
+                            <ns2:aspect number="45" name="Faktor 141% ( 45/32)"/>
+                            <ns2:aspect number="46" name="Faktor 144% ( 46/32)"/>
+                            <ns2:aspect number="47" name="Faktor 147% ( 47/32)"/>
+                            <ns2:aspect number="48" name="Faktor 150% ( 48/32)"/>
+                            <ns2:aspect number="49" name="Faktor 153% ( 49/32)"/>
+                            <ns2:aspect number="50" name="Faktor 156% ( 50/32)"/>
+                            <ns2:aspect number="51" name="Faktor 159% ( 51/32)"/>
+                            <ns2:aspect number="52" name="Faktor 163% ( 52/32)"/>
+                            <ns2:aspect number="53" name="Faktor 166% ( 53/32)"/>
+                            <ns2:aspect number="54" name="Faktor 169% ( 54/32)"/>
+                            <ns2:aspect number="55" name="Faktor 172% ( 55/32)"/>
+                            <ns2:aspect number="56" name="Faktor 175% ( 56/32)"/>
+                            <ns2:aspect number="57" name="Faktor 178% ( 57/32)"/>
+                            <ns2:aspect number="58" name="Faktor 181% ( 58/32)"/>
+                            <ns2:aspect number="59" name="Faktor 184% ( 59/32)"/>
+                            <ns2:aspect number="60" name="Faktor 188% ( 60/32)"/>
+                            <ns2:aspect number="61" name="Faktor 191% ( 61/32)"/>
+                            <ns2:aspect number="62" name="Faktor 194% ( 62/32)"/>
+                            <ns2:aspect number="63" name="Faktor 197% ( 63/32)"/>
+                            <ns2:aspect number="64" name="Faktor 200% ( 64/32)"/>
+                            <ns2:aspect number="65" name="Faktor 203% ( 65/32)"/>
+                            <ns2:aspect number="66" name="Faktor 206% ( 66/32)"/>
+                            <ns2:aspect number="67" name="Faktor 209% ( 67/32)"/>
+                            <ns2:aspect number="68" name="Faktor 213% ( 68/32)"/>
+                            <ns2:aspect number="69" name="Faktor 216% ( 69/32)"/>
+                            <ns2:aspect number="70" name="Faktor 219% ( 70/32)"/>
+                            <ns2:aspect number="71" name="Faktor 222% ( 71/32)"/>
+                            <ns2:aspect number="72" name="Faktor 225% ( 72/32)"/>
+                            <ns2:aspect number="73" name="Faktor 228% ( 73/32)"/>
+                            <ns2:aspect number="74" name="Faktor 231% ( 74/32)"/>
+                            <ns2:aspect number="75" name="Faktor 234% ( 75/32)"/>
+                            <ns2:aspect number="76" name="Faktor 238% ( 76/32)"/>
+                            <ns2:aspect number="77" name="Faktor 241% ( 77/32)"/>
+                            <ns2:aspect number="78" name="Faktor 244% ( 78/32)"/>
+                            <ns2:aspect number="79" name="Faktor 247% ( 79/32)"/>
+                            <ns2:aspect number="80" name="Faktor 250% ( 80/32)"/>
+                            <ns2:aspect number="81" name="Faktor 253% ( 81/32)"/>
+                            <ns2:aspect number="82" name="Faktor 256% ( 82/32)"/>
+                            <ns2:aspect number="83" name="Faktor 259% ( 83/32)"/>
+                            <ns2:aspect number="84" name="Faktor 263% ( 84/32)"/>
+                            <ns2:aspect number="85" name="Faktor 266% ( 85/32)"/>
+                            <ns2:aspect number="86" name="Faktor 269% ( 86/32)"/>
+                            <ns2:aspect number="87" name="Faktor 272% ( 87/32)"/>
+                            <ns2:aspect number="88" name="Faktor 275% ( 88/32)"/>
+                            <ns2:aspect number="89" name="Faktor 278% ( 89/32)"/>
+                            <ns2:aspect number="90" name="Faktor 281% ( 90/32)"/>
+                            <ns2:aspect number="91" name="Faktor 284% ( 91/32)"/>
+                            <ns2:aspect number="92" name="Faktor 288% ( 92/32)"/>
+                            <ns2:aspect number="93" name="Faktor 291% ( 93/32)"/>
+                            <ns2:aspect number="94" name="Faktor 294% ( 94/32)"/>
+                            <ns2:aspect number="95" name="Faktor 297% ( 95/32)"/>
+                            <ns2:aspect number="96" name="Faktor 300% ( 96/32)"/>
+                            <ns2:aspect number="97" name="Faktor 303% ( 97/32)"/>
+                            <ns2:aspect number="98" name="Faktor 306% ( 98/32)"/>
+                            <ns2:aspect number="99" name="Faktor 309% ( 99/32)"/>
+                            <ns2:aspect number="100" name="Faktor 313% (100/32)"/>
+                            <ns2:aspect number="101" name="Faktor 316% (101/32)"/>
+                            <ns2:aspect number="102" name="Faktor 319% (102/32)"/>
+                            <ns2:aspect number="103" name="Faktor 322% (103/32)"/>
+                            <ns2:aspect number="104" name="Faktor 325% (104/32)"/>
+                            <ns2:aspect number="105" name="Faktor 328% (105/32)"/>
+                            <ns2:aspect number="106" name="Faktor 331% (106/32)"/>
+                            <ns2:aspect number="107" name="Faktor 334% (107/32)"/>
+                            <ns2:aspect number="108" name="Faktor 338% (108/32)"/>
+                            <ns2:aspect number="109" name="Faktor 341% (109/32)"/>
+                            <ns2:aspect number="110" name="Faktor 344% (110/32)"/>
+                            <ns2:aspect number="111" name="Faktor 347% (111/32)"/>
+                            <ns2:aspect number="112" name="Faktor 350% (112/32)"/>
+                            <ns2:aspect number="113" name="Faktor 353% (113/32)"/>
+                            <ns2:aspect number="114" name="Faktor 356% (114/32)"/>
+                            <ns2:aspect number="115" name="Faktor 359% (115/32)"/>
+                            <ns2:aspect number="116" name="Faktor 363% (116/32)"/>
+                            <ns2:aspect number="117" name="Faktor 366% (117/32)"/>
+                            <ns2:aspect number="118" name="Faktor 369% (118/32)"/>
+                            <ns2:aspect number="119" name="Faktor 372% (119/32)"/>
+                            <ns2:aspect number="120" name="Faktor 375% (120/32)"/>
+                            <ns2:aspect number="121" name="Faktor 378% (121/32)"/>
+                            <ns2:aspect number="122" name="Faktor 381% (122/32)"/>
+                            <ns2:aspect number="123" name="Faktor 384% (123/32)"/>
+                            <ns2:aspect number="124" name="Faktor 388% (124/32)"/>
+                            <ns2:aspect number="125" name="Faktor 391% (125/32)"/>
+                            <ns2:aspect number="126" name="Faktor 394% (126/32)"/>
+                            <ns2:aspect number="127" name="Faktor 797% (255/32)"/>
+                        </ns2:aspects>
+                    </ns2:accessory>
+                </ns2:accessories>
+                <ns2:configurationVariables>
+                    <ns2:configurationVariable name="1" value="1" description="EEPROM Version"/>
+                    <ns2:configurationVariable name="2" value="13" description="Herstellerkennung"/>
+                    <ns2:configurationVariable name="3" value="11" description="Produktkennung (low)"/>
+                    <ns2:configurationVariable name="4" value="0" description="Produktkennung (high)"/>
+                    <ns2:configurationVariable name="5" value="1" description="Firmware Version"/>
+                    <ns2:configurationVariable name="6" value="7" description="Firmware Sub-Version"/>
+                    <ns2:configurationVariable name="7" value="0" description="Firmware Sub-Index"/>
+                    <ns2:configurationVariable name="71" value="1" description="Accessory beim Einschalten wieder herstellen"/>
+                    <ns2:configurationVariable name="1021" value="0" description="Debug-Level"/>
+                    <ns2:configurationVariable name="1022" value="0" description="Konfiguration WS28xx"/>
+                    <ns2:configurationVariable name="1023" value="18" description="Nummer des ersten WS281x-Chips an Channel B (keine Lightport-Nr.)"/>
+                    <ns2:configurationVariable name="1024" value="0" description="Konfiguration Output"/>
+                    <ns2:configurationVariable name="1025" value="1" description="Status des Ausgangsport"/>
+                    <ns2:configurationVariable name="1026" value="46" description="VCC an Channel A, unteres Limit in 100 mV"/>
+                    <ns2:configurationVariable name="1027" value="54" description="VCC an Channel A, oberes Limit in 100 mV"/>
+                    <ns2:configurationVariable name="1028" value="46" description="VCC an Channel B, unteres Limit in 100 mV"/>
+                    <ns2:configurationVariable name="1029" value="54" description="VCC an Channel B, oberes Limit in 100 mV"/>
+                    <ns2:configurationVariable name="1033" value="0" description="Input-Port als Belegtmelder"/>
+                    <ns2:configurationVariable name="1034" value="32" description="Helligkeit, Kanal A"/>
+                    <ns2:configurationVariable name="1035" value="128" description="Helligkeitsstufen, Kanal A"/>
+                    <ns2:configurationVariable name="1036" value="10" description="Dauer der Helligkeitsänderung in 100 ms, Kanal A"/>
+                    <ns2:configurationVariable name="1037" value="32" description="Helligkeit, Kanal B"/>
+                    <ns2:configurationVariable name="1038" value="128" description="Helligkeitsstufen, Kanal B"/>
+                    <ns2:configurationVariable name="1039" value="10" description="Dauer der Helligkeitsänderung in 100 ms, Kanal B"/>
+                </ns2:configurationVariables>
+                <ns2:flags>
+                    <ns2:flag name="Gleiskontakt WD" number="0"/>
+                    <ns2:flag name="Gleiskontakt A" number="1"/>
+                </ns2:flags>
+            </bidibNode>
+            <bidibNode address="3" className="org.bidib.wizard.simulation.GBM16TSSimulator" manufacturerId="13" productId="134" userName="GBM16TS" productName="GBM16TS" uniqueId="18014456592215276" firmwareRelease="2.12.16" protocol="0.7">
+                <ns2:features>
+                    <ns2:feature featureCodeId="0" value="16"/>
+                    <ns2:feature featureCodeId="1" value="1"/>
+                    <ns2:feature featureCodeId="2" value="1"/>
+                    <ns2:feature featureCodeId="3" value="50"/>
+                    <ns2:feature featureCodeId="8" value="1"/>
+                    <ns2:feature featureCodeId="9" value="1"/>
+                    <ns2:feature featureCodeId="10" value="1"/>
+                    <ns2:feature featureCodeId="11" value="1"/>
+                    <ns2:feature featureCodeId="12" value="100"/>
+                    <ns2:feature featureCodeId="13" value="1"/>
+                    <ns2:feature featureCodeId="14" value="1"/>
+                    <ns2:feature featureCodeId="28" value="0"/>
+                    <ns2:feature featureCodeId="29" value="4"/>
+                    <ns2:feature featureCodeId="30" value="1"/>
+                    <ns2:feature featureCodeId="251" value="1"/>
+                    <ns2:feature featureCodeId="252" value="24"/>
+                    <ns2:feature featureCodeId="254" value="1"/>
+                </ns2:features>
+                <ns2:feedbackPorts>
+                    <ns2:feedbackPort number="0" name="FeedbackPort_0"/>
+                    <ns2:feedbackPort number="1" name="FeedbackPort_1"/>
+                    <ns2:feedbackPort number="2" name="FeedbackPort_2"/>
+                    <ns2:feedbackPort number="3" name="FeedbackPort_3"/>
+                    <ns2:feedbackPort number="4" name="FeedbackPort_4"/>
+                    <ns2:feedbackPort number="5" name="FeedbackPort_5"/>
+                    <ns2:feedbackPort number="6" name="FeedbackPort_6"/>
+                    <ns2:feedbackPort number="7" name="FeedbackPort_7"/>
+                    <ns2:feedbackPort number="8" name="FeedbackPort_8"/>
+                    <ns2:feedbackPort number="9" name="FeedbackPort_9"/>
+                    <ns2:feedbackPort number="10" name="FeedbackPort_10"/>
+                    <ns2:feedbackPort number="11" name="FeedbackPort_11"/>
+                    <ns2:feedbackPort number="12" name="FeedbackPort_12"/>
+                    <ns2:feedbackPort number="13" name="FeedbackPort_13"/>
+                    <ns2:feedbackPort number="14" name="FeedbackPort_14"/>
+                    <ns2:feedbackPort number="15" name="FeedbackPort_15"/>
+                </ns2:feedbackPorts>
+                <ns2:ports/>
+                <ns2:configurationVariables>
+                    <ns2:configurationVariable name="1" value="1" description="DCC Adr. (low)"/>
+                    <ns2:configurationVariable name="7" value="32" description="Vendor GBM16TS"/>
+                    <ns2:configurationVariable name="9" value="128" description="DCC Adr. (high)"/>
+                    <ns2:configurationVariable name="36" value="1" description="0: keine Stromquelle, 1: 10mA, wenn kein DCC"/>
+                    <ns2:configurationVariable name="37" value="5" description="Gedulteter Offset ADC"/>
+                    <ns2:configurationVariable name="38" value="5" description="Channel 1 Filter"/>
+                    <ns2:configurationVariable name="39" value="2" description="Channel 2 Filter"/>
+                    <ns2:configurationVariable name="40" value="16" description="Channel for Accessory"/>
+                    <ns2:configurationVariable name="42" value="5" description="Störungsunterdrückung"/>
+                    <ns2:configurationVariable name="43" value="15" description="Memory (Einheit 100ms)"/>
+                    <ns2:configurationVariable name="44" value="16" description="Ansprechschwelle (DCC an)"/>
+                    <ns2:configurationVariable name="45" value="8" description="Ansprechschwelle (DCC aus)"/>
+                    <ns2:configurationVariable name="46" value="3" description="Kehrschleife Modus"/>
+                    <ns2:configurationVariable name="47" value="0" description="Kehrschleife On Low"/>
+                    <ns2:configurationVariable name="48" value="0" description="Kehrschleife On High"/>
+                    <ns2:configurationVariable name="49" value="0" description="Kehrschleife Off Low"/>
+                    <ns2:configurationVariable name="50" value="0" description="Kehrschleife Off High"/>
+                    <ns2:configurationVariable name="51" value="0" description="Kehrschleife aktuelle Stellung"/>
+                    <ns2:configurationVariable name="52" value="87" description="Maßstab"/>
+                    <ns2:configurationVariable name="53" value="232" description="Länge [mm] (low)"/>
+                    <ns2:configurationVariable name="54" value="3" description="Länge [mm] (high)"/>
+                    <ns2:configurationVariable name="55" value="2" description="Startmelder (low)"/>
+                    <ns2:configurationVariable name="56" value="0" description="Startmelder (high)"/>
+                    <ns2:configurationVariable name="57" value="4" description="Stopmelder (low)"/>
+                    <ns2:configurationVariable name="58" value="0" description="Stopmelder (high)"/>
+                    <ns2:configurationVariable name="59" value="255" description="Inhibit On, Addr (Low)"/>
+                    <ns2:configurationVariable name="60" value="255" description="Inhibit On, Addr (High)"/>
+                    <ns2:configurationVariable name="61" value="0" description="Inhibit On, aktueller Zustand"/>
+                    <ns2:configurationVariable name="62" value="255" description="Inhibit Off, Addr (Low)"/>
+                    <ns2:configurationVariable name="63" value="255" description="Inhibit Off, Addr (High)"/>
+                    <ns2:configurationVariable name="64" value="0" description="Inhibit Off, aktueller Zustand"/>
+                    <ns2:configurationVariable name="65" value="0" description="Kehrschleife Prio Low"/>
+                    <ns2:configurationVariable name="66" value="0" description="Kehrschleife Prio High"/>
+                    <ns2:configurationVariable name="70" value="85" description="Kalibrierung gültig"/>
+                    <ns2:configurationVariable name="104" value="1" description="EEPROM Version"/>
+                    <ns2:configurationVariable name="105" value="13" description="Herstellerkennung"/>
+                    <ns2:configurationVariable name="106" value="100" description="Produktkennung (low)"/>
+                    <ns2:configurationVariable name="107" value="0" description="Produktkennung (high)"/>
+                    <ns2:configurationVariable name="108" value="2" description="Firmware Version"/>
+                    <ns2:configurationVariable name="109" value="12" description="Firmware Sub-Version"/>
+                    <ns2:configurationVariable name="110" value="16" description="Firmware Sub-Index"/>
+                    <ns2:configurationVariable name="136" value="0" description="DCC Weichenadresse - Basis"/>
+                    <ns2:configurationVariable name="137" value="8" description="DCC Weichenadresse - Basis"/>
+                    <ns2:configurationVariable name="138" value="4" description="DCC Weichenadresse - Bereich"/>
+                </ns2:configurationVariables>
+            </bidibNode>
+        </subNodes>
+    </bidibNode>
+</bidibSimulation>
