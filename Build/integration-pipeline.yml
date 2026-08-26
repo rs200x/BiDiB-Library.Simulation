@@ -12,7 +12,7 @@ trigger:
       - refs/pull/*
 
 pool:
-  vmImage: "windows-2022"
+  vmImage: "windows-latest"
 
 variables:
   - template: variables.yml
