@@ -25,8 +25,9 @@ public class BidibSimulationNode : org.bidib.Net.Core.Models.BiDiB.Node
 
     [XmlAttribute("protocol")]
     public string Protocol { get; set; }
-
-    [XmlElement("subNodes", Namespace = Namespaces.Simulation30NamespaceUrl)]
-    public BidibSimulationSubNodes SubNodes { get; set; }
+    
+    [XmlArray("subNodes")]
+    [XmlArrayItem("bidibNode", IsNullable = false, Namespace = Namespaces.Simulation30NamespaceUrl)]
+    public BidibSimulationNode[] SubNodes { get; set; }
 }
 

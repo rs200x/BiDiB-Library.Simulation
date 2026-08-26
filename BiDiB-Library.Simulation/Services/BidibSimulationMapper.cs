@@ -62,14 +62,12 @@ internal static class BidibSimulationMapper
 
         if (subNodes is { Length: > 0 })
         {
-            node.SubNodes = new BidibSimulationSubNodes
+            node.SubNodes = subNodes.Select(n =>
             {
-                BidibNodes = subNodes.Select(n =>
-                {
-                    var childSubNodes = n is IHasSubNodes hasNodes ? hasNodes.Nodes : null;
-                    return MapNode(n, childSubNodes);
-                }).ToArray()
-            };
+                var childSubNodes = n is IHasSubNodes hasNodes ? hasNodes.Nodes : null;
+                return MapNode(n, childSubNodes);
+            }).ToArray();
+
         }
 
         return node;

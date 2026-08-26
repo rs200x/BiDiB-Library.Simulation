@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using ConfigXGetAllMessage = org.bidib.Net.Core.Models.Messages.Input.ConfigXGetAllMessage;
 using LcConfigXOutMessage = org.bidib.Net.Core.Models.Messages.Output.LcConfigXMessage;
+using MacroParameter = org.bidib.Net.Core.Models.BiDiB.MacroParameter;
 using Timer = System.Timers.Timer;
 
 namespace org.bidib.Net.Simulation.Models.Nodes;

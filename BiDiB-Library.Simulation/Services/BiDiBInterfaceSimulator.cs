@@ -64,7 +64,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         var masterNode = simulationDefinition.BidibNodes[0];
         var master = simulationNodeFactory.Create(masterNode, EnqueueResponse);
         nodes.Add(master.GetAddress(), master);
-        AddSubNodes(master, masterNode.SubNodes?.BidibNodes ?? []);
+        AddSubNodes(master, masterNode.SubNodes ?? []);
     }
 
     public void LoadVehicleTracks(VehicleTrackConfig vehicleTrackConfig)
@@ -123,7 +123,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
             nodes.Add(node.GetAddress(), node);
             parent.Children.Add(node);
 
-            var grandChildren = subNode.SubNodes?.BidibNodes;
+            var grandChildren = subNode.SubNodes;
             if (grandChildren is { Length: > 0 })
             {
                 AddSubNodes(node, grandChildren);
