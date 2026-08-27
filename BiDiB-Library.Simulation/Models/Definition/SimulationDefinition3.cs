@@ -7,5 +7,5 @@ namespace org.bidib.Net.Simulation.Models.Definition;
 public class SimulationDefinition3
 {
     [XmlElement("bidibNode", Namespace = Namespaces.Simulation30NamespaceUrl)]
-    public BidibSimulationNode[] BidibNodes { get; set; }
+    public BidibSimulationNode BidibNode { get; set; }
 }

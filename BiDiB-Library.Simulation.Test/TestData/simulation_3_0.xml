@@ -25,7 +25,93 @@
             <ns2:configurationVariable name="88" value="4" description="Modell-Uhr (DCC Fast Clock)"/>
         </ns2:configurationVariables>
         <subNodes>
-            <bidibNode address="1" className="org.bidib.wizard.simulation.GBMboostNodeSimulator" manufacturerId="13" productId="103" userName="Node Schattenbahnhof" productName="GBMBoost Node" uniqueId="18577406025565930" firmwareRelease="2.07.01" protocol="0.7">
+            <bidibNode address="1" className="org.bidib.wizard.simulation.GBM16TSSimulator" manufacturerId="13" productId="134" userName="GBM16TS" productName="GBM16TS" uniqueId="18014456592215276" firmwareRelease="2.12.16" protocol="0.7">
+                <ns2:features>
+                    <ns2:feature featureCodeId="0" value="16"/>
+                    <ns2:feature featureCodeId="1" value="1"/>
+                    <ns2:feature featureCodeId="2" value="1"/>
+                    <ns2:feature featureCodeId="3" value="50"/>
+                    <ns2:feature featureCodeId="8" value="1"/>
+                    <ns2:feature featureCodeId="9" value="1"/>
+                    <ns2:feature featureCodeId="10" value="1"/>
+                    <ns2:feature featureCodeId="11" value="1"/>
+                    <ns2:feature featureCodeId="12" value="100"/>
+                    <ns2:feature featureCodeId="13" value="1"/>
+                    <ns2:feature featureCodeId="14" value="1"/>
+                    <ns2:feature featureCodeId="28" value="0"/>
+                    <ns2:feature featureCodeId="29" value="4"/>
+                    <ns2:feature featureCodeId="30" value="1"/>
+                    <ns2:feature featureCodeId="251" value="1"/>
+                    <ns2:feature featureCodeId="252" value="24"/>
+                    <ns2:feature featureCodeId="254" value="1"/>
+                </ns2:features>
+                <ns2:feedbackPorts>
+                    <ns2:feedbackPort number="0" name="FeedbackPort_0"/>
+                    <ns2:feedbackPort number="1" name="FeedbackPort_1"/>
+                    <ns2:feedbackPort number="2" name="FeedbackPort_2"/>
+                    <ns2:feedbackPort number="3" name="FeedbackPort_3"/>
+                    <ns2:feedbackPort number="4" name="FeedbackPort_4"/>
+                    <ns2:feedbackPort number="5" name="FeedbackPort_5"/>
+                    <ns2:feedbackPort number="6" name="FeedbackPort_6"/>
+                    <ns2:feedbackPort number="7" name="FeedbackPort_7"/>
+                    <ns2:feedbackPort number="8" name="FeedbackPort_8"/>
+                    <ns2:feedbackPort number="9" name="FeedbackPort_9"/>
+                    <ns2:feedbackPort number="10" name="FeedbackPort_10"/>
+                    <ns2:feedbackPort number="11" name="FeedbackPort_11"/>
+                    <ns2:feedbackPort number="12" name="FeedbackPort_12"/>
+                    <ns2:feedbackPort number="13" name="FeedbackPort_13"/>
+                    <ns2:feedbackPort number="14" name="FeedbackPort_14"/>
+                    <ns2:feedbackPort number="15" name="FeedbackPort_15"/>
+                </ns2:feedbackPorts>
+                <ns2:ports/>
+                <ns2:configurationVariables>
+                    <ns2:configurationVariable name="1" value="1" description="DCC Adr. (low)"/>
+                    <ns2:configurationVariable name="7" value="32" description="Vendor GBM16TS"/>
+                    <ns2:configurationVariable name="9" value="128" description="DCC Adr. (high)"/>
+                    <ns2:configurationVariable name="36" value="1" description="0: keine Stromquelle, 1: 10mA, wenn kein DCC"/>
+                    <ns2:configurationVariable name="37" value="5" description="Gedulteter Offset ADC"/>
+                    <ns2:configurationVariable name="38" value="5" description="Channel 1 Filter"/>
+                    <ns2:configurationVariable name="39" value="2" description="Channel 2 Filter"/>
+                    <ns2:configurationVariable name="40" value="16" description="Channel for Accessory"/>
+                    <ns2:configurationVariable name="42" value="5" description="Störungsunterdrückung"/>
+                    <ns2:configurationVariable name="43" value="15" description="Memory (Einheit 100ms)"/>
+                    <ns2:configurationVariable name="44" value="16" description="Ansprechschwelle (DCC an)"/>
+                    <ns2:configurationVariable name="45" value="8" description="Ansprechschwelle (DCC aus)"/>
+                    <ns2:configurationVariable name="46" value="3" description="Kehrschleife Modus"/>
+                    <ns2:configurationVariable name="47" value="0" description="Kehrschleife On Low"/>
+                    <ns2:configurationVariable name="48" value="0" description="Kehrschleife On High"/>
+                    <ns2:configurationVariable name="49" value="0" description="Kehrschleife Off Low"/>
+                    <ns2:configurationVariable name="50" value="0" description="Kehrschleife Off High"/>
+                    <ns2:configurationVariable name="51" value="0" description="Kehrschleife aktuelle Stellung"/>
+                    <ns2:configurationVariable name="52" value="87" description="Maßstab"/>
+                    <ns2:configurationVariable name="53" value="232" description="Länge [mm] (low)"/>
+                    <ns2:configurationVariable name="54" value="3" description="Länge [mm] (high)"/>
+                    <ns2:configurationVariable name="55" value="2" description="Startmelder (low)"/>
+                    <ns2:configurationVariable name="56" value="0" description="Startmelder (high)"/>
+                    <ns2:configurationVariable name="57" value="4" description="Stopmelder (low)"/>
+                    <ns2:configurationVariable name="58" value="0" description="Stopmelder (high)"/>
+                    <ns2:configurationVariable name="59" value="255" description="Inhibit On, Addr (Low)"/>
+                    <ns2:configurationVariable name="60" value="255" description="Inhibit On, Addr (High)"/>
+                    <ns2:configurationVariable name="61" value="0" description="Inhibit On, aktueller Zustand"/>
+                    <ns2:configurationVariable name="62" value="255" description="Inhibit Off, Addr (Low)"/>
+                    <ns2:configurationVariable name="63" value="255" description="Inhibit Off, Addr (High)"/>
+                    <ns2:configurationVariable name="64" value="0" description="Inhibit Off, aktueller Zustand"/>
+                    <ns2:configurationVariable name="65" value="0" description="Kehrschleife Prio Low"/>
+                    <ns2:configurationVariable name="66" value="0" description="Kehrschleife Prio High"/>
+                    <ns2:configurationVariable name="70" value="85" description="Kalibrierung gültig"/>
+                    <ns2:configurationVariable name="104" value="1" description="EEPROM Version"/>
+                    <ns2:configurationVariable name="105" value="13" description="Herstellerkennung"/>
+                    <ns2:configurationVariable name="106" value="100" description="Produktkennung (low)"/>
+                    <ns2:configurationVariable name="107" value="0" description="Produktkennung (high)"/>
+                    <ns2:configurationVariable name="108" value="2" description="Firmware Version"/>
+                    <ns2:configurationVariable name="109" value="12" description="Firmware Sub-Version"/>
+                    <ns2:configurationVariable name="110" value="16" description="Firmware Sub-Index"/>
+                    <ns2:configurationVariable name="136" value="0" description="DCC Weichenadresse - Basis"/>
+                    <ns2:configurationVariable name="137" value="8" description="DCC Weichenadresse - Basis"/>
+                    <ns2:configurationVariable name="138" value="4" description="DCC Weichenadresse - Bereich"/>
+                </ns2:configurationVariables>
+            </bidibNode>
+            <bidibNode address="2" className="org.bidib.wizard.simulation.GBMboostNodeSimulator" manufacturerId="13" productId="103" userName="Node Schattenbahnhof" productName="GBMBoost Node" uniqueId="18577406025565930" firmwareRelease="2.07.01" protocol="0.7">
                 <ns2:features>
                     <ns2:feature featureCodeId="0" value="32"/>
                     <ns2:feature featureCodeId="1" value="1"/>
@@ -175,7 +261,7 @@
                     <ns2:configurationVariable name="30070" value="85" description="Kalibrierung gültig"/>
                 </ns2:configurationVariables>
             </bidibNode>
-            <bidibNode address="2" className="org.bidib.wizard.simulation.NeoControlSimulator" manufacturerId="13" productId="206" userName="186.1 Weizenfeld" productName="Neo_Signal" uniqueId="19421832683720448" firmwareRelease="1.07.00" protocol="0.8">
+            <bidibNode address="3" className="org.bidib.wizard.simulation.NeoControlSimulator" manufacturerId="13" productId="206" userName="186.1 Weizenfeld" productName="Neo_Signal" uniqueId="19421832683720448" firmwareRelease="1.07.00" protocol="0.8">
                 <ns2:features>
                     <ns2:feature featureCodeId="0" value="8"/>
                     <ns2:feature featureCodeId="1" value="1"/>
@@ -1342,92 +1428,7 @@
                     <ns2:flag name="Gleiskontakt A" number="1"/>
                 </ns2:flags>
             </bidibNode>
-            <bidibNode address="3" className="org.bidib.wizard.simulation.GBM16TSSimulator" manufacturerId="13" productId="134" userName="GBM16TS" productName="GBM16TS" uniqueId="18014456592215276" firmwareRelease="2.12.16" protocol="0.7">
-                <ns2:features>
-                    <ns2:feature featureCodeId="0" value="16"/>
-                    <ns2:feature featureCodeId="1" value="1"/>
-                    <ns2:feature featureCodeId="2" value="1"/>
-                    <ns2:feature featureCodeId="3" value="50"/>
-                    <ns2:feature featureCodeId="8" value="1"/>
-                    <ns2:feature featureCodeId="9" value="1"/>
-                    <ns2:feature featureCodeId="10" value="1"/>
-                    <ns2:feature featureCodeId="11" value="1"/>
-                    <ns2:feature featureCodeId="12" value="100"/>
-                    <ns2:feature featureCodeId="13" value="1"/>
-                    <ns2:feature featureCodeId="14" value="1"/>
-                    <ns2:feature featureCodeId="28" value="0"/>
-                    <ns2:feature featureCodeId="29" value="4"/>
-                    <ns2:feature featureCodeId="30" value="1"/>
-                    <ns2:feature featureCodeId="251" value="1"/>
-                    <ns2:feature featureCodeId="252" value="24"/>
-                    <ns2:feature featureCodeId="254" value="1"/>
-                </ns2:features>
-                <ns2:feedbackPorts>
-                    <ns2:feedbackPort number="0" name="FeedbackPort_0"/>
-                    <ns2:feedbackPort number="1" name="FeedbackPort_1"/>
-                    <ns2:feedbackPort number="2" name="FeedbackPort_2"/>
-                    <ns2:feedbackPort number="3" name="FeedbackPort_3"/>
-                    <ns2:feedbackPort number="4" name="FeedbackPort_4"/>
-                    <ns2:feedbackPort number="5" name="FeedbackPort_5"/>
-                    <ns2:feedbackPort number="6" name="FeedbackPort_6"/>
-                    <ns2:feedbackPort number="7" name="FeedbackPort_7"/>
-                    <ns2:feedbackPort number="8" name="FeedbackPort_8"/>
-                    <ns2:feedbackPort number="9" name="FeedbackPort_9"/>
-                    <ns2:feedbackPort number="10" name="FeedbackPort_10"/>
-                    <ns2:feedbackPort number="11" name="FeedbackPort_11"/>
-                    <ns2:feedbackPort number="12" name="FeedbackPort_12"/>
-                    <ns2:feedbackPort number="13" name="FeedbackPort_13"/>
-                    <ns2:feedbackPort number="14" name="FeedbackPort_14"/>
-                    <ns2:feedbackPort number="15" name="FeedbackPort_15"/>
-                </ns2:feedbackPorts>
-                <ns2:ports/>
-                <ns2:configurationVariables>
-                    <ns2:configurationVariable name="1" value="1" description="DCC Adr. (low)"/>
-                    <ns2:configurationVariable name="7" value="32" description="Vendor GBM16TS"/>
-                    <ns2:configurationVariable name="9" value="128" description="DCC Adr. (high)"/>
-                    <ns2:configurationVariable name="36" value="1" description="0: keine Stromquelle, 1: 10mA, wenn kein DCC"/>
-                    <ns2:configurationVariable name="37" value="5" description="Gedulteter Offset ADC"/>
-                    <ns2:configurationVariable name="38" value="5" description="Channel 1 Filter"/>
-                    <ns2:configurationVariable name="39" value="2" description="Channel 2 Filter"/>
-                    <ns2:configurationVariable name="40" value="16" description="Channel for Accessory"/>
-                    <ns2:configurationVariable name="42" value="5" description="Störungsunterdrückung"/>
-                    <ns2:configurationVariable name="43" value="15" description="Memory (Einheit 100ms)"/>
-                    <ns2:configurationVariable name="44" value="16" description="Ansprechschwelle (DCC an)"/>
-                    <ns2:configurationVariable name="45" value="8" description="Ansprechschwelle (DCC aus)"/>
-                    <ns2:configurationVariable name="46" value="3" description="Kehrschleife Modus"/>
-                    <ns2:configurationVariable name="47" value="0" description="Kehrschleife On Low"/>
-                    <ns2:configurationVariable name="48" value="0" description="Kehrschleife On High"/>
-                    <ns2:configurationVariable name="49" value="0" description="Kehrschleife Off Low"/>
-                    <ns2:configurationVariable name="50" value="0" description="Kehrschleife Off High"/>
-                    <ns2:configurationVariable name="51" value="0" description="Kehrschleife aktuelle Stellung"/>
-                    <ns2:configurationVariable name="52" value="87" description="Maßstab"/>
-                    <ns2:configurationVariable name="53" value="232" description="Länge [mm] (low)"/>
-                    <ns2:configurationVariable name="54" value="3" description="Länge [mm] (high)"/>
-                    <ns2:configurationVariable name="55" value="2" description="Startmelder (low)"/>
-                    <ns2:configurationVariable name="56" value="0" description="Startmelder (high)"/>
-                    <ns2:configurationVariable name="57" value="4" description="Stopmelder (low)"/>
-                    <ns2:configurationVariable name="58" value="0" description="Stopmelder (high)"/>
-                    <ns2:configurationVariable name="59" value="255" description="Inhibit On, Addr (Low)"/>
-                    <ns2:configurationVariable name="60" value="255" description="Inhibit On, Addr (High)"/>
-                    <ns2:configurationVariable name="61" value="0" description="Inhibit On, aktueller Zustand"/>
-                    <ns2:configurationVariable name="62" value="255" description="Inhibit Off, Addr (Low)"/>
-                    <ns2:configurationVariable name="63" value="255" description="Inhibit Off, Addr (High)"/>
-                    <ns2:configurationVariable name="64" value="0" description="Inhibit Off, aktueller Zustand"/>
-                    <ns2:configurationVariable name="65" value="0" description="Kehrschleife Prio Low"/>
-                    <ns2:configurationVariable name="66" value="0" description="Kehrschleife Prio High"/>
-                    <ns2:configurationVariable name="70" value="85" description="Kalibrierung gültig"/>
-                    <ns2:configurationVariable name="104" value="1" description="EEPROM Version"/>
-                    <ns2:configurationVariable name="105" value="13" description="Herstellerkennung"/>
-                    <ns2:configurationVariable name="106" value="100" description="Produktkennung (low)"/>
-                    <ns2:configurationVariable name="107" value="0" description="Produktkennung (high)"/>
-                    <ns2:configurationVariable name="108" value="2" description="Firmware Version"/>
-                    <ns2:configurationVariable name="109" value="12" description="Firmware Sub-Version"/>
-                    <ns2:configurationVariable name="110" value="16" description="Firmware Sub-Index"/>
-                    <ns2:configurationVariable name="136" value="0" description="DCC Weichenadresse - Basis"/>
-                    <ns2:configurationVariable name="137" value="8" description="DCC Weichenadresse - Basis"/>
-                    <ns2:configurationVariable name="138" value="4" description="DCC Weichenadresse - Bereich"/>
-                </ns2:configurationVariables>
-            </bidibNode>
+            
         </subNodes>
     </bidibNode>
 </bidibSimulation>

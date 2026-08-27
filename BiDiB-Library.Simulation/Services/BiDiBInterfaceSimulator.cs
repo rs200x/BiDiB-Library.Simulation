@@ -56,12 +56,12 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
             throw new ArgumentNullException(nameof(simulationDefinition));
         }
 
-        if (simulationDefinition.BidibNodes == null || simulationDefinition.BidibNodes.Length == 0)
+        if (simulationDefinition.BidibNode == null)
         {
-            throw new ArgumentException("SimulationDefinition3 contains no nodes.", nameof(simulationDefinition));
+            throw new ArgumentException(@"SimulationDefinition3 contains no nodes.", nameof(simulationDefinition));
         }
 
-        var masterNode = simulationDefinition.BidibNodes[0];
+        var masterNode = simulationDefinition.BidibNode;
         var master = simulationNodeFactory.Create(masterNode, EnqueueResponse);
         nodes.Add(master.GetAddress(), master);
         AddSubNodes(master, masterNode.SubNodes ?? []);
@@ -77,7 +77,6 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
 
             RegisterVehiclePorts(vehicle);
 
-            var vehicleLogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance as ILogger ?? logger;
             var runner = new VehicleTrackRunner(vehicle, ResolveNode, logger);
             vehicleRunners.Add(runner);
         }

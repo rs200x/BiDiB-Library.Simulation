@@ -45,8 +45,8 @@ public class SimulationDefinitionTests : TestClass
         // Assert
         definition.Should().NotBeNull();
 
-        definition.BidibNodes.Should().HaveCount(1);
-        definition.BidibNodes[0].SubNodes.Should().HaveCount(3);
+        definition.BidibNode.Should().NotBeNull();
+        definition.BidibNode.SubNodes.Should().HaveCount(3);
         
         var jsonService = new JsonService(NullLoggerFactory.Instance);
         var jsonFilePath = Simulation30XmlFile.Replace(".xml", ".json");

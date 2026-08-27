@@ -19,7 +19,7 @@ internal static class BidibSimulationMapper
             return null;
 
         var masterNode = MapNode(simulationDefinition.Master, simulationDefinition.Master.Nodes);
-        return new SimulationDefinition3 { BidibNodes = [masterNode] };
+        return new SimulationDefinition3 { BidibNode = masterNode };
     }
 
     private static BidibSimulationNode MapNode(DefinitionNode src, DefinitionNode[] subNodes = null)
