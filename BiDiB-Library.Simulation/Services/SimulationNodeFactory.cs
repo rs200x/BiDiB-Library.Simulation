@@ -4,8 +4,10 @@ using System.ComponentModel.Composition;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 using org.bidib.Net.Core;
+using org.bidib.Net.Core.Enumerations;
 using org.bidib.Net.Core.Models.BiDiB;
 using org.bidib.Net.Core.Models.BiDiB.Extensions;
+using org.bidib.Net.Core.Utils;
 using org.bidib.Net.Simulation.Models.Nodes;
 using BidibSimulationNode = org.bidib.Net.Simulation.Models.Definition.BidibSimulationNode;
 
@@ -43,11 +45,12 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
         SetFeatureValues(simNode, node);
         SetPorts(simNode, node);
         SetMacros(simNode, node);
-        simNode.SetAccessories();
+        SetAccessories(simNode, node);
 
         simNode.Start();
         return simNode;
     }
+    
 
     private static SimulationNode GetOpenDccNode(BidibSimulationNode node)
     {
@@ -138,13 +141,19 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
     {
         var macroFeature = simNode.GetFeature(BiDiBFeature.FEATURE_CTRL_MAC_COUNT);
 
-        if (macroFeature == null && node.Macros == null)
+        if (macroFeature == null)
         {
+            return;
+        }
+        
+        if(node.Macros is { Length: > 0 })
+        {
+            simNode.Macros = node.Macros;
             return;
         }
 
         var macros = new List<Macro>();
-        for (int i = 0; i < macroFeature.Value; i++)
+        for (var i = 0; i < macroFeature.Value; i++)
         {
             macros.Add(new Macro
             {
@@ -157,6 +166,46 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
             });
         }
 
-        simNode.Macros = macros.ToArray();
+        simNode.Macros = [..macros];
+    }
+    
+    private void SetAccessories(SimulationNode simNode, BidibSimulationNode node)
+    {
+        var accessoryFeature = simNode.GetFeature(BiDiBFeature.FEATURE_ACCESSORY_COUNT);
+
+        if (accessoryFeature == null)
+        {
+            return;
+        }
+
+        if(node.Accessories is { Length: > 0 })
+        {
+            simNode.Accessories = node.Accessories;
+            return;
+        }
+        
+        var accessories = new List<Accessory>();
+        for (byte i = 0; i < accessoryFeature.Value; i++)
+        {
+            var aspectCount = StaticRandom.Instance.Next(0, 5);
+
+            var aspects = new List<Aspect>();
+            for (int a = 0; a <= aspectCount; a++)
+            {
+                aspects.Add(new Aspect { Number = a });
+            }
+
+            var accessory = new Accessory
+            {
+                Number = i,
+                ExecutionState = AccessoryExecutionState.Idle,
+                ActiveAspect = 0,
+                Aspects = aspects.ToArray(),
+            };
+
+            accessories.Add(accessory);
+        }
+
+        simNode.Accessories = [.. accessories];
     }
 }

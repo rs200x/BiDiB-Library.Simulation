@@ -16,7 +16,6 @@ using System.Threading.Tasks;
 using System.Timers;
 using ConfigXGetAllMessage = org.bidib.Net.Core.Models.Messages.Input.ConfigXGetAllMessage;
 using LcConfigXOutMessage = org.bidib.Net.Core.Models.Messages.Output.LcConfigXMessage;
-using MacroParameter = org.bidib.Net.Core.Models.BiDiB.MacroParameter;
 using Timer = System.Timers.Timer;
 
 namespace org.bidib.Net.Simulation.Models.Nodes;
@@ -69,36 +68,6 @@ public class SimulationNode : Node, IDisposable
 
     public virtual void SetAccessories()
     {
-        var accessoryFeature = this.GetFeature(BiDiBFeature.FEATURE_ACCESSORY_COUNT);
-
-        if (accessoryFeature == null)
-        {
-            return;
-        }
-
-        var accessories = new List<Accessory>();
-        for (byte i = 0; i < accessoryFeature.Value; i++)
-        {
-            var aspectCount = StaticRandom.Instance.Next(0, 5);
-
-            var aspects = new List<Aspect>();
-            for (int a = 0; a <= aspectCount; a++)
-            {
-                aspects.Add(new Aspect { Number = a });
-            }
-
-            var accessory = new Accessory
-            {
-                Number = i,
-                ExecutionState = AccessoryExecutionState.Idle,
-                ActiveAspect = 0,
-                Aspects = aspects.ToArray(),
-            };
-
-            accessories.Add(accessory);
-        }
-
-        Accessories = [.. accessories];
     }
 
     public void Start()
@@ -111,7 +80,7 @@ public class SimulationNode : Node, IDisposable
             {
                 feedbackPorts.Add(new FeedbackPort { Number = i, IsFree = true });
             }
-            FeedbackPorts = feedbackPorts.ToArray();
+            FeedbackPorts = [..feedbackPorts];
         }
 
         valueChangeTimer.Start();
@@ -510,15 +479,18 @@ public class SimulationNode : Node, IDisposable
 
         if (accessory == null)
         {
-            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_STATE, message.SequenceNumber, 255, 0, 0, 0, 0));
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_STATE,
+                message.SequenceNumber, 255, 0, 0, 0, 0));
             return;
         }
 
-        var parameters = new List<byte> { accessory.Number, accessory.ActiveAspect, (byte)accessory.Aspects.Length, 0, 0 }; // max limit is 127
+        var aspectCount = accessory.Aspects?.Length ?? 0;
+        var parameters = new List<byte> { accessory.Number, accessory.ActiveAspect, (byte)aspectCount, 0, 0 }; // max limit is 127
 
         OnAccessoryGet(accessory, parameters);
 
-        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_STATE, message.SequenceNumber, parameters.ToArray()));
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_ACCESSORY_STATE,
+            message.SequenceNumber, [..parameters]));
     }
 
     protected virtual void OnAccessoryGet(Accessory accessory, ICollection<byte> parameters)
