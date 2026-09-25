@@ -93,12 +93,6 @@ public class GbmBoostNode : SimulationNode
                     HandleCommandStationProgrammingMessageAsync(message).ConfigureAwait(false);
                     break;
                 }
-            case BiDiBMessage.MSG_BM_GET_CONFIDENCE:
-                {
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_CONFIDENCE,
-                        message.SequenceNumber, 0, 0, 0));
-                    break;
-                }
                 //case BiDiBMessage.MSG_CS_POM:
                 //    {
                 //        HandleCommandStationProgrammingOnMainMessageAsync(message).ConfigureAwait(false);
@@ -170,6 +164,14 @@ public class GbmBoostNode : SimulationNode
             return;
         }
 
+        if(HasBoosterFunctions)
+        {
+            SendBoostDiagnostic();
+        }
+    }
+
+    private void SendBoostDiagnostic()
+    {
         var current = Convert.ToByte(StaticRandom.Instance.Next(0,
             Features.FirstOrDefault(x => x.FeatureType == BiDiBFeature.FEATURE_BST_AMPERE)?.Value ?? 250));
         var voltage = Convert.ToByte(StaticRandom.Instance.Next(0, 253));
