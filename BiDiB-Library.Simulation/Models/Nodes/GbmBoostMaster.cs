@@ -203,35 +203,85 @@ public class GbmBoostMaster : GbmBoostNode
     {
         var optCode = (DccaOptCode) message.MessageParameters[0];
 
-        if (optCode == DccaOptCode.LogonEnableLoco)
+        switch (optCode)
         {
-            byte[] parameters =
-            [
-                0,
-                (byte)DccaOptCode.LogonNewDid,
-                0xAA,
-                0xAA,
-                0xAA,
-                0xAA,
-                0x91,
-                0x00,
-            ];
-            var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
-                message.SequenceNumber, parameters);
-            AddResponse.Invoke(responseMessage);
+            case DccaOptCode.LogonEnableAll:
+            case DccaOptCode.LogonEnableAcc:
+            case DccaOptCode.LogonEnableNow:
+            case DccaOptCode.LogonEnableLoco:
+            {
+                HandleLogonEnable(message);
+                break;
+            }
+            case DccaOptCode.LogonAssign:
+            {
+                HandleLogonAssign(message);
+                break;
+            }
+            case DccaOptCode.Select:
+            {
+                HandleSelect(message);
+                break;
+            }
+        }
+    }
+
+    private void HandleLogonEnable(BiDiBInputMessage message)
+    {
+        byte[] parameters =
+        [
+            0,
+            (byte)DccaOptCode.LogonNewDid,
+            0xAA,
+            0xAA,
+            0xAA,
+            0xAA,
+            0x91,
+            0x00,
+        ];
+        var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
+            message.SequenceNumber, parameters);
+        AddResponse.Invoke(responseMessage);
+    }
+
+    private void HandleLogonAssign(BiDiBInputMessage message)
+    {
+        byte[] parameters =
+        [
+            (byte)DccaOptCode.LogonAssign,
+            0x01,
+        ];
+        var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_DCCA_ACK,
+            message.SequenceNumber, parameters);
+        AddResponse.Invoke(responseMessage);
+    }
+
+    private void HandleSelect(BiDiBInputMessage message)
+    {
+        var selectCommand = (DccaOptCode) message.MessageParameters[7];
+        
+        if(selectCommand != DccaOptCode.SelectReadShortInfo)
+        {
+            return;
         }
         
-        if (optCode == DccaOptCode.LogonAssign)
-        {
-            byte[] parameters =
-            [
-                (byte)DccaOptCode.LogonAssign,
-                0x01,
-            ];
-            var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_DCCA_ACK,
-                message.SequenceNumber, parameters);
-            AddResponse.Invoke(responseMessage);
-        }
+        // request layout: 1..4:addr/did, 5,6:mid, 7:namespace, 8..11:cv
+        var decUid = new byte[6];
+        Array.Copy(message.MessageParameters, 1, decUid, 0, 4);
+        Array.Copy(message.MessageParameters, 5, decUid, 4, 2);
+
+        var shortInfo = new byte[5];
+        StaticRandom.Instance.NextBytes(shortInfo);
+
+        var parameters = new byte[8 + shortInfo.Length];
+        parameters[0] = 0;
+        parameters[1] = (byte)DccaOptCode.ShortInfo;
+        Array.Copy(decUid, 0, parameters, 2, decUid.Length);
+        Array.Copy(shortInfo, 0, parameters, 2 + decUid.Length, shortInfo.Length);
+
+        var responseMessage = BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_DCCA,
+            message.SequenceNumber, parameters);
+        AddResponse.Invoke(responseMessage);
     }
 
     private void HandleCsDriveMessage(BiDiBInputMessage message)
