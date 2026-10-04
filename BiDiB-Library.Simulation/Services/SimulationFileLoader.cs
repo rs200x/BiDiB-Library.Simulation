@@ -146,6 +146,13 @@ public class SimulationFileLoader : ISimulationFileLoader
     
     private SimulationDefinition3 LoadDefinitionFromJson(string simulationFilePath)
     {
+        var simDef3 = jsonService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
+        if(simDef3 != null)
+        {
+            return simDef3;
+        }
+
+
         var simDef = jsonService.LoadFromFile<SimulationDefinition>(simulationFilePath);
         
         if (simDef == null)
@@ -154,7 +161,7 @@ public class SimulationFileLoader : ISimulationFileLoader
             return null;
         }
 
-        var simDef3 = BidibSimulationMapper.Map(simDef);
+        simDef3 = BidibSimulationMapper.Map(simDef);
         if (simDef3 != null)
         {
             return simDef3;
