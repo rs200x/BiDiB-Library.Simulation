@@ -425,6 +425,63 @@ public class SimulationNode : Node, IDisposable
 
     private void HandleStringGet(BiDiBInputMessage message)
     {
+        var strNamespace = (StringNamespace) message.MessageParameters[0];
+
+        switch (strNamespace)
+        {
+            case StringNamespace.NodeInfo:
+                {
+                    HandleNodeInfoStringGet(message);
+                    break;
+                }
+            case StringNamespace.ObjectNames:
+                {
+                    HandleNodeNameStringGet(message);
+                    break;
+                }
+        }              
+    }
+
+    private void HandleNodeNameStringGet(BiDiBInputMessage message)
+    {
+        var strTarget = (StringIdTarget) message.MessageParameters[1];
+
+        switch (strTarget) {
+            case StringIdTarget.Accessory:
+                {
+                    if(Accessories.Length == 0)
+                    {
+                        break;
+                    }
+
+                    if(message.MessageParameters.Length > 2)
+                    {
+                        var accessory = Accessories.FirstOrDefault(x => x.Number == message.MessageParameters[2]);
+
+                        if(accessory != null)
+                        {
+                            var parameters = new List<byte> { 4, 1, message.MessageParameters[2] };
+                            parameters.AddRange(GetNameBytes(accessory.Name));
+                            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING, message.SequenceNumber, parameters.ToArray()));
+                        }
+                        else
+                        {
+                            foreach (var acc in Accessories)
+                            {
+                                var parameters = new List<byte> { 4, 1, acc.Number };
+                                parameters.AddRange(GetNameBytes(acc.Name));
+                                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING, message.SequenceNumber, parameters.ToArray()));
+                            }
+                        }
+                    }
+
+                    break;
+                }
+        }
+    }
+
+    private void HandleNodeInfoStringGet(BiDiBInputMessage message)
+    {
         var parameters = new List<byte> { 0 };
         if (message.MessageParameters[1] == 0)
         {
