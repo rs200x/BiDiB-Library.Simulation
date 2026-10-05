@@ -181,37 +181,15 @@ public class SimulationNode : Node, IDisposable
                 break;
             }
             case BiDiBMessage.MSG_NODETAB_GETALL:
-            {
-                if (HasSubNodesFunctions)
                 {
-                    nodeTabNodes = new Queue<SimulationNode>();
-                    nodeTabNodes.Enqueue(this);
-                    foreach (var child in Children)
-                    {
-                        nodeTabNodes.Enqueue(child);
-                    }
-
-                    nodeTabVersion++;
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address,
-                        BiDiBMessage.MSG_NODETAB_COUNT, message.SequenceNumber, Convert.ToByte(Children.Count + 1)));
+                    HandleNodeTabGetAll(message);
+                    break;
                 }
-
-                break;
-            }
             case BiDiBMessage.MSG_NODETAB_GETNEXT:
-            {
-                if (nodeTabNodes?.Count > 0)
                 {
-                    var node = nodeTabNodes.Dequeue();
-                    var nodeIndex = node == this ? 0 : node.Address[^1];
-                    var parameters = new List<byte> { Convert.ToByte(nodeTabVersion), Convert.ToByte(nodeIndex) };
-                    parameters.AddRange(node.UniqueIdBytes);
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_NODETAB,
-                        message.SequenceNumber, parameters.ToArray()));
+                    HandleNodeTabGetNext(message);
+                    break;
                 }
-
-                break;
-            }
             case BiDiBMessage.MSG_VENDOR_ENABLE:
             {
                 AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_VENDOR_ACK,
@@ -255,16 +233,10 @@ public class SimulationNode : Node, IDisposable
                 break;
             }
             case BiDiBMessage.MSG_CS_SET_STATE:
-            {
-                var state = (CommandStationState)message.MessageParameters[0];
-                DccState = state == CommandStationState.BIDIB_CS_STATE_QUERY
-                    ? CommandStationState.BIDIB_CS_STATE_OFF
-                    : state;
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_STATE,
-                    message.SequenceNumber, (byte)DccState));
-                NotifyDccStateToChildren(DccState);
-                break;
-            }
+                {
+                    HandleSetCommandStationState(message);
+                    break;
+                }
             case BiDiBMessage.MSG_FEATURE_GETALL:
             {
                 featureIndex = 0;
@@ -274,17 +246,11 @@ public class SimulationNode : Node, IDisposable
                 break;
             }
             case BiDiBMessage.MSG_FEATURE_GETNEXT:
-            {
-                if (featureIndex < Features.Length)
                 {
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address,
-                        BiDiBMessage.MSG_FEATURE, message.SequenceNumber, Features[featureIndex].FeatureId,
-                        Features[featureIndex].Value));
-                    featureIndex++;
-                }
+                    HandleFeatureGetNext(message);
 
-                break;
-            }
+                    break;
+                }
             case BiDiBMessage.MSG_FEATURE_GET:
             {
                 var feature = Array.Find(Features, x => x.FeatureId == message.MessageParameters[0]);
@@ -296,47 +262,20 @@ public class SimulationNode : Node, IDisposable
                 break;
             }
             case BiDiBMessage.MSG_FEATURE_SET:
-            {
-                var feature = Array.Find(Features, x => x.FeatureId == message.MessageParameters[0]);
-                if (feature != null)
                 {
-                    feature.Value = feature.FeatureType == BiDiBFeature.FEATURE_GEN_WATCHDOG
-                        ? (byte)20
-                        : message.MessageParameters[1];
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_FEATURE,
-                        message.SequenceNumber, feature.FeatureId, feature.Value));
+                    HandleFeatureSet(message);
+                    break;
                 }
-                else
-                {
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address,
-                        BiDiBMessage.MSG_FEATURE_NA, message.SequenceNumber, message.MessageParameters[0]));
-                }
-
-                break;
-            }
             case BiDiBMessage.MSG_STRING_GET:
             {
                 HandleStringGet(message);
                 break;
             }
             case BiDiBMessage.MSG_STRING_SET:
-            {
-                var stringValue = message.MessageParameters.Skip(3).ToArray().GetStringValue();
-                if (message.MessageParameters[1] == 0)
                 {
-                    ProductName = stringValue;
+                    HandleFeatureStringSet(message);
+                    break;
                 }
-
-                if (message.MessageParameters[1] == 1)
-                {
-                    UserName = stringValue;
-                }
-
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING,
-                    message.SequenceNumber, message.MessageParameters));
-
-                break;
-            }
             case BiDiBMessage.MSG_BM_GET_RANGE:
             {
                 HandleBmGetRange(message);
@@ -370,6 +309,97 @@ public class SimulationNode : Node, IDisposable
                 break;
             }
         }
+    }
+
+    private void HandleFeatureStringSet(BiDiBInputMessage message)
+    {
+        var stringValue = message.MessageParameters.Skip(3).ToArray().GetStringValue();
+        if (message.MessageParameters[1] == 0)
+        {
+            ProductName = stringValue;
+        }
+
+        if (message.MessageParameters[1] == 1)
+        {
+            UserName = stringValue;
+        }
+
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING,
+            message.SequenceNumber, message.MessageParameters));
+    }
+
+    private void HandleFeatureSet(BiDiBInputMessage message)
+    {
+        var feature = Array.Find(Features, x => x.FeatureId == message.MessageParameters[0]);
+        if (feature != null)
+        {
+            feature.Value = feature.FeatureType == BiDiBFeature.FEATURE_GEN_WATCHDOG
+                ? (byte)20
+                : message.MessageParameters[1];
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_FEATURE,
+                message.SequenceNumber, feature.FeatureId, feature.Value));
+        }
+        else
+        {
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address,
+                BiDiBMessage.MSG_FEATURE_NA, message.SequenceNumber, message.MessageParameters[0]));
+        }
+    }
+
+    private void HandleFeatureGetNext(BiDiBInputMessage message)
+    {
+        if (featureIndex < Features.Length)
+        {
+            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address,
+                BiDiBMessage.MSG_FEATURE, message.SequenceNumber, Features[featureIndex].FeatureId,
+                Features[featureIndex].Value));
+            featureIndex++;
+        }
+    }
+
+    private void HandleSetCommandStationState(BiDiBInputMessage message)
+    {
+        var state = (CommandStationState)message.MessageParameters[0];
+        DccState = state == CommandStationState.BIDIB_CS_STATE_QUERY
+            ? CommandStationState.BIDIB_CS_STATE_OFF
+            : state;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_STATE,
+            message.SequenceNumber, (byte)DccState));
+        NotifyDccStateToChildren(DccState);
+    }
+
+    private void HandleNodeTabGetNext(BiDiBInputMessage message)
+    {
+        if (!(nodeTabNodes?.Count > 0))
+        {
+            return;
+        }
+
+        var node = nodeTabNodes.Dequeue();
+        var nodeIndex = node == this ? 0 : node.Address[^1];
+        var parameters = new List<byte> { Convert.ToByte(nodeTabVersion), Convert.ToByte(nodeIndex) };
+        parameters.AddRange(node.UniqueIdBytes);
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_NODETAB,
+            message.SequenceNumber, parameters.ToArray()));
+    }
+
+    private void HandleNodeTabGetAll(BiDiBInputMessage message)
+    {
+        if (!HasSubNodesFunctions)
+        {
+            return;
+        }
+
+        nodeTabNodes = new Queue<SimulationNode>();
+        nodeTabNodes.Enqueue(this);
+        foreach (var child in Children)
+        {
+            nodeTabNodes.Enqueue(child);
+        }
+
+        nodeTabVersion++;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address,
+            BiDiBMessage.MSG_NODETAB_COUNT, message.SequenceNumber, Convert.ToByte(Children.Count + 1)));
     }
 
     private void HandleMacroParaGet(LcMacroParaGetMessage message)
