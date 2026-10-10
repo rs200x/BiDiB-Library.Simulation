@@ -493,16 +493,20 @@ public class SimulationNode : Node, IDisposable
                             var parameters = new List<byte> { 4, 1, message.MessageParameters[2] };
                             parameters.AddRange(GetNameBytes(accessory.Name));
                             AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING, message.SequenceNumber, parameters.ToArray()));
-                        }
-                        else
+                        }                       
+                    }
+                    else
+                    {
+                        foreach (var acc in Accessories)
                         {
-                            foreach (var acc in Accessories)
-                            {
-                                var parameters = new List<byte> { 4, 1, acc.Number };
-                                parameters.AddRange(GetNameBytes(acc.Name));
-                                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING, message.SequenceNumber, parameters.ToArray()));
-                            }
+                            if(string.IsNullOrEmpty(acc.Name)) {  continue; }
+                            var parameters = new List<byte> { (byte) StringNamespace.ObjectNames, (byte)strTarget,  acc.Number, 0 };
+                            parameters.AddRange(GetNameBytes(acc.Name));
+                            AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING, message.SequenceNumber, parameters.ToArray()));
                         }
+
+                        var listEndParams = new List<byte> { (byte)StringNamespace.ObjectNames, (byte)strTarget, 0xFF, 0xFF, 0x00 };
+                        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_STRING, message.SequenceNumber, listEndParams.ToArray()));
                     }
 
                     break;
