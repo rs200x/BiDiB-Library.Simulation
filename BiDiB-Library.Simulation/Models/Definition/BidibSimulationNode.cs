@@ -5,7 +5,7 @@ using org.bidib.Net.Core.Models;
 namespace org.bidib.Net.Simulation.Models.Definition;
 
 [XmlType("SimulationBidibNodeType", Namespace = Namespaces.Simulation30NamespaceUrl)]
-public class BidibSimulationNode : org.bidib.Net.Core.Models.BiDiB.Node
+public class BidibSimulationNode : Core.Models.BiDiB.Node
 {
     // Shadows Core.Node.Address (byte[], XmlIgnore) with the string address from XML
     [XmlAttribute("address")]

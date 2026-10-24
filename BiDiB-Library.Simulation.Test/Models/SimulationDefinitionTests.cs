@@ -12,12 +12,20 @@ namespace org.bidib.Net.Simulation.Test.Models;
 [TestCategory(TestCategory.UnitTest)]
 [DeploymentItem(SimulationXmlFile, TestDataFolder)]
 [DeploymentItem(Simulation30XmlFile, TestDataFolder)]
+[DeploymentItem(Simulation30Flat3XmlFile, TestDataFolder)]
+[DeploymentItem(Simulation30Flat4XmlFile, TestDataFolder)]
+[DeploymentItem(Simulation30Flat5XmlFile, TestDataFolder)]
 [DeploymentItem(SimulationJsonFile, TestDataFolder)]
 public class SimulationDefinitionTests : TestClass
 {
     private const string TestDataFolder = "TestData/";
     private const string SimulationXmlFile =  TestDataFolder + "simulation.xml";
     private const string Simulation30XmlFile =  TestDataFolder + "simulation_3_0.xml";
+
+    private const string Simulation30Flat3XmlFile = TestDataFolder + "simv3-flat3.xml";
+    private const string Simulation30Flat4XmlFile = TestDataFolder + "simv3-flat4.xml";
+    private const string Simulation30Flat5XmlFile = TestDataFolder + "simv3-flat5.xml";
+
     private const string SimulationJsonFile = TestDataFolder + "simulation.json";
     
     [TestMethod]
@@ -53,6 +61,58 @@ public class SimulationDefinitionTests : TestClass
         var result  = jsonService.SaveToFile(definition, jsonFilePath);
         result.Should().BeTrue();
         
+        var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
+        jsonDefinition.Should().NotBeNull();
+        jsonDefinition.Should().BeEquivalentTo(definition);
+        //Validate(definition);
+    }
+
+    [TestMethod]
+    public void SimulationDefinition_ShouldBeDeserializable_FromFlat3Xml()
+    {
+        // Arrange
+        var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
+
+        // Act
+        var definition = xmlService.LoadFromFile<SimulationDefinition3>(Simulation30Flat3XmlFile);
+
+        // Assert
+        definition.Should().NotBeNull();
+
+        definition.BidibNode.Should().NotBeNull();
+        definition.BidibNode.SubNodes.Should().HaveCount(3);
+
+        var jsonService = new JsonService(NullLoggerFactory.Instance);
+        var jsonFilePath = Simulation30Flat3XmlFile.Replace(".xml", ".json");
+        var result = jsonService.SaveToFile(definition, jsonFilePath);
+        result.Should().BeTrue();
+
+        var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
+        jsonDefinition.Should().NotBeNull();
+        jsonDefinition.Should().BeEquivalentTo(definition);
+        //Validate(definition);
+    }
+
+    [TestMethod]
+    public void SimulationDefinition_ShouldBeDeserializable_FromFlat5Xml()
+    {
+        // Arrange
+        var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
+
+        // Act
+        var definition = xmlService.LoadFromFile<SimulationDefinition3>(Simulation30Flat5XmlFile);
+
+        // Assert
+        definition.Should().NotBeNull();
+
+        definition.BidibNode.Should().NotBeNull();
+        definition.BidibNode.SubNodes.Should().HaveCount(3);
+
+        var jsonService = new JsonService(NullLoggerFactory.Instance);
+        var jsonFilePath = Simulation30Flat5XmlFile.Replace(".xml", ".json");
+        var result = jsonService.SaveToFile(definition, jsonFilePath);
+        result.Should().BeTrue();
+
         var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
         jsonDefinition.Should().NotBeNull();
         jsonDefinition.Should().BeEquivalentTo(definition);
