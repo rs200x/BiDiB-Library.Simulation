@@ -147,7 +147,7 @@ public class SimulationFileLoader : ISimulationFileLoader
     private SimulationDefinition3 LoadDefinitionFromJson(string simulationFilePath)
     {
         var simDef3 = jsonService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
-        if(simDef3 != null)
+        if(simDef3?.BidibNode != null)
         {
             return simDef3;
         }
