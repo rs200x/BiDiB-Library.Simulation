@@ -437,19 +437,23 @@ public class SimulationNode : Node, IDisposable
             return;
         }
 
-        if (message.StartPort <= PortType.Light)
+        if (message.StartPort > PortType.Light || Ports is not { Length: > 0 })
         {
-            foreach (Port port in Ports)
+            return;
+        }
+        
+        foreach (var port in Ports)
+        {
+            if (port is not OutputLight lightPort)
             {
-                if (port is OutputLight lightPort)
-                {
-                    var lcMessage =
-                        new LcConfigXOutMessage(message.Address, PortType.Light, (byte)lightPort.Number, 0x01,
-                                (byte)lightPort.Number, 01, 00, 02, 00, 03, 00, 04, 00)
-                            { SequenceNumber = LastSequenceNumber++ };
-                    AddResponse.Invoke(lcMessage.GetMessageBytes());
-                }
+                continue;
             }
+            
+            var lcMessage =
+                new LcConfigXOutMessage(message.Address, PortType.Light, (byte)lightPort.Number, 0x01,
+                        (byte)lightPort.Number, 01, 00, 02, 00, 03, 00, 04, 00)
+                    { SequenceNumber = LastSequenceNumber++ };
+            AddResponse.Invoke(lcMessage.GetMessageBytes());
         }
     }
 
