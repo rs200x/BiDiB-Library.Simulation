@@ -44,6 +44,7 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
 
         SetFeatureValues(simNode, node);
         SetPorts(simNode, node);
+        SetFeedbackPorts(simNode, node);
         SetMacros(simNode, node);
         SetAccessories(simNode, node);
 
@@ -135,6 +136,14 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
     private static void SetPorts(Node simNode, Node node)
     {
         simNode.Ports = node.Ports;
+    }
+
+    private static void SetFeedbackPorts(Node simNode, Node node)
+    {
+        if (node.FeedbackPorts is { Length: > 0 })
+        {
+            simNode.FeedbackPorts = node.FeedbackPorts;
+        }
     }
 
     private static void SetMacros(Node simNode, Node node)

@@ -9,6 +9,7 @@ using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Core.Utils;
 using org.bidib.Net.Simulation.Models.Definition;
 using org.bidib.Net.Simulation.Models.Nodes;
+using org.bidib.Net.Simulation.Models.VehicleData;
 using org.bidib.Net.Simulation.Models.VehicleTracks;
 
 namespace org.bidib.Net.Simulation.Services;
@@ -24,6 +25,8 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     private readonly Dictionary<int, SimulationNode> nodes;
     private readonly List<VehicleTrackRunner> vehicleRunners = [];
     private readonly ILogger logger;
+
+    public ISignalQualitySimulator SignalQualitySimulator { get; } = new SignalQualitySimulator();
 
 
     public BiDiBInterfaceSimulator(IBiDiBMessageExtractor messageExtractor, 
@@ -63,8 +66,41 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
 
         var masterNode = simulationDefinition.BidibNode;
         var master = simulationNodeFactory.Create(masterNode, EnqueueResponse);
+        AttachSignalQuality(master, masterNode);
         nodes.Add(master.GetAddress(), master);
         AddSubNodes(master, masterNode.SubNodes ?? []);
+    }
+
+    public void LoadVehicleData(VehicleDataConfig vehicleDataConfig)
+    {
+        if (vehicleDataConfig == null)
+        {
+            return;
+        }
+
+        SignalQualitySimulator.LoadVehicleData(vehicleDataConfig);
+
+        foreach (var node in nodes.Values.OfType<GbmBoostMaster>())
+        {
+            node.ApplyVehicleData(vehicleDataConfig);
+        }
+
+        logger.LogInformation("Loaded vehicle data for {Count} vehicle(s)", vehicleDataConfig.Vehicles?.Length ?? 0);
+    }
+
+    private void AttachSignalQuality(SimulationNode node, BidibSimulationNode definition)
+    {
+        node.SignalQualitySimulator = SignalQualitySimulator;
+        if (definition?.FeedbackPortSignalQualities is not { Count: > 0 })
+        {
+            return;
+        }
+
+        var nodeAddress = string.Join('.', node.Address ?? [0]);
+        foreach (var (portNumber, quality) in definition.FeedbackPortSignalQualities)
+        {
+            SignalQualitySimulator.ConfigurePortStartQuality(nodeAddress, portNumber, quality);
+        }
     }
 
     public void LoadVehicleTracks(VehicleTrackConfig vehicleTrackConfig)
@@ -119,6 +155,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
                 extendedAddress[parent.Address.Length] = node.Address[0];
                 node.Address = extendedAddress;
             }
+            AttachSignalQuality(node, subNode);
             nodes.Add(node.GetAddress(), node);
             parent.Children.Add(node);
 

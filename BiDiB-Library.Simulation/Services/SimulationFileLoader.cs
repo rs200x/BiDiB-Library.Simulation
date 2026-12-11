@@ -1,11 +1,16 @@
 using System;
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 using org.bidib.Net.Core.Models;
 using org.bidib.Net.Core.Models.Xml;
 using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Simulation.Models.Definition;
+using org.bidib.Net.Simulation.Models.VehicleData;
 using org.bidib.Net.Simulation.Models.VehicleTracks;
 
 namespace org.bidib.Net.Simulation.Services;
@@ -72,6 +77,34 @@ public class SimulationFileLoader : ISimulationFileLoader
         return config;
     }
 
+    public VehicleDataConfig LoadVehicleData(string simulationFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(simulationFilePath))
+        {
+            return null;
+        }
+
+        var vehicleDataPath = simulationFilePath
+            .Replace(".xml", ".json", StringComparison.OrdinalIgnoreCase)
+            .Replace(".json", "_vehicle_data.json", StringComparison.OrdinalIgnoreCase);
+
+        if (!ioService.FileExists(vehicleDataPath))
+        {
+            logger.LogDebug("No *_vehicle_data.json found alongside simulation file at '{Path}'", vehicleDataPath);
+            return null;
+        }
+
+        var config = jsonService.LoadFromFile<VehicleDataConfig>(vehicleDataPath);
+        if (config == null)
+        {
+            logger.LogWarning("Failed to load vehicle data from '{Path}'", vehicleDataPath);
+            return null;
+        }
+
+        logger.LogInformation("Loaded vehicle data from '{Path}' ({Count} vehicle(s))", vehicleDataPath, config.Vehicles?.Length ?? 0);
+        return config;
+    }
+
     private SimulationDefinition3 LoadDefinitionFromFile(string simulationFilePath)
     {
         var extension = ioService.GetFileExtension(simulationFilePath);
@@ -113,6 +146,8 @@ public class SimulationFileLoader : ISimulationFileLoader
             return null;
         }
 
+        PopulatePortSignalQualitiesFromXml(bidibSimulation, simulationFilePath);
+
         logger.LogInformation("Loaded simulation v3.0 file '{Path}'", simulationFilePath);
         return bidibSimulation;
     }
@@ -147,8 +182,9 @@ public class SimulationFileLoader : ISimulationFileLoader
     private SimulationDefinition3 LoadDefinitionFromJson(string simulationFilePath)
     {
         var simDef3 = jsonService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
-        if(simDef3?.BidibNode != null)
+        if (simDef3?.BidibNode != null)
         {
+            PopulatePortSignalQualitiesFromJson(simDef3, simulationFilePath);
             return simDef3;
         }
 
@@ -169,5 +205,132 @@ public class SimulationFileLoader : ISimulationFileLoader
 
         logger.LogWarning("Simulation file '{SimulationFilePath}' (JSON) could not be mapped!", simulationFilePath);
         return null;
+    }
+
+    private void PopulatePortSignalQualitiesFromXml(SimulationDefinition3 definition, string simulationFilePath)
+    {
+        if (definition?.BidibNode == null)
+        {
+            return;
+        }
+
+        var content = ioService.GetData(simulationFilePath);
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return;
+        }
+
+        try
+        {
+            var doc = XDocument.Parse(content);
+            var rootNodeElement = doc.Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "bidibNode");
+            if (rootNodeElement != null)
+            {
+                ExtractPortSignalQualitiesFromXmlNode(rootNodeElement, definition.BidibNode);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Could not parse optional feedbackPort signalQuality attributes from XML '{Path}'", simulationFilePath);
+        }
+    }
+
+    private static void ExtractPortSignalQualitiesFromXmlNode(XElement nodeElement, BidibSimulationNode simNode)
+    {
+        var feedbackPortsElement = nodeElement.Elements().FirstOrDefault(e => e.Name.LocalName == "feedbackPorts");
+        if (feedbackPortsElement != null)
+        {
+            foreach (var portElement in feedbackPortsElement.Elements().Where(e => e.Name.LocalName == "feedbackPort"))
+            {
+                var numberAttr = portElement.Attribute("number")?.Value;
+                var qualityAttr = portElement.Attribute("signalQuality")?.Value;
+                if (int.TryParse(numberAttr, NumberStyles.Integer, CultureInfo.InvariantCulture, out var portNumber)
+                    && int.TryParse(qualityAttr, NumberStyles.Integer, CultureInfo.InvariantCulture, out var quality))
+                {
+                    simNode.FeedbackPortSignalQualities[portNumber] = quality;
+                }
+            }
+        }
+
+        if (simNode.SubNodes is not { Length: > 0 })
+        {
+            return;
+        }
+
+        var subNodesElement = nodeElement.Elements().FirstOrDefault(e => e.Name.LocalName == "subNodes");
+        if (subNodesElement == null)
+        {
+            return;
+        }
+
+        var childElements = subNodesElement.Elements().Where(e => e.Name.LocalName == "bidibNode").ToArray();
+        var count = Math.Min(childElements.Length, simNode.SubNodes.Length);
+        for (var i = 0; i < count; i++)
+        {
+            ExtractPortSignalQualitiesFromXmlNode(childElements[i], simNode.SubNodes[i]);
+        }
+    }
+
+    private void PopulatePortSignalQualitiesFromJson(SimulationDefinition3 definition, string simulationFilePath)
+    {
+        if (definition?.BidibNode == null)
+        {
+            return;
+        }
+
+        var content = ioService.GetData(simulationFilePath);
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return;
+        }
+
+        try
+        {
+            var root = JObject.Parse(content);
+            var rootNodeToken = root.GetValue("bidibNode", StringComparison.OrdinalIgnoreCase) as JObject;
+            if (rootNodeToken != null)
+            {
+                ExtractPortSignalQualitiesFromJsonNode(rootNodeToken, definition.BidibNode);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Could not parse optional feedbackPort signalQuality properties from JSON '{Path}'", simulationFilePath);
+        }
+    }
+
+    private static void ExtractPortSignalQualitiesFromJsonNode(JObject nodeObject, BidibSimulationNode simNode)
+    {
+        if (nodeObject.GetValue("feedbackPorts", StringComparison.OrdinalIgnoreCase) is JArray feedbackPorts)
+        {
+            foreach (var portObject in feedbackPorts.OfType<JObject>())
+            {
+                var numberToken = portObject.GetValue("number", StringComparison.OrdinalIgnoreCase);
+                var qualityToken = portObject.GetValue("signalQuality", StringComparison.OrdinalIgnoreCase);
+                if (numberToken?.Type == JTokenType.Integer && qualityToken?.Type == JTokenType.Integer)
+                {
+                    simNode.FeedbackPortSignalQualities[numberToken.Value<int>()] = qualityToken.Value<int>();
+                }
+            }
+        }
+
+        if (simNode.SubNodes is not { Length: > 0 })
+        {
+            return;
+        }
+
+        if (nodeObject.GetValue("subNodes", StringComparison.OrdinalIgnoreCase) is not JArray subNodes)
+        {
+            return;
+        }
+
+        var count = Math.Min(subNodes.Count, simNode.SubNodes.Length);
+        for (var i = 0; i < count; i++)
+        {
+            if (subNodes[i] is JObject childObject)
+            {
+                ExtractPortSignalQualitiesFromJsonNode(childObject, simNode.SubNodes[i]);
+            }
+        }
     }
 }

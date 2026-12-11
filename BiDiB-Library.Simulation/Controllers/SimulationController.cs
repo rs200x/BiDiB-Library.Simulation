@@ -15,8 +15,9 @@ namespace org.bidib.Net.Simulation.Controllers;
 public sealed class SimulationController : ConnectionController<ISimulationConfig>, ISimulationController
 {
     private readonly ISimulationFileLoader simulationFileLoader;
-    private  readonly ILogger<SimulationController> logger;
-    private  readonly ILogger rawLogger;
+    private readonly ISimulationSignalQualityControl signalQualityControl;
+    private readonly ILogger<SimulationController> logger;
+    private readonly ILogger rawLogger;
 
     private readonly IBiDiBInterfaceSimulator interfaceSimulator;
     private InterfaceConnectionState connectionState = InterfaceConnectionState.Disconnected;
@@ -26,9 +27,11 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
         IBiDiBMessageExtractor messageExtractor, 
         ISimulationNodeFactory simulationNodeFactory, 
         ISimulationFileLoader simulationFileLoader,
-        ILoggerFactory loggerFactory)
+        ILoggerFactory loggerFactory,
+        ISimulationSignalQualityControl signalQualityControl = null)
     {
         this.simulationFileLoader = simulationFileLoader;
+        this.signalQualityControl = signalQualityControl;
         interfaceSimulator = new BiDiBInterfaceSimulator(
             messageExtractor, 
             simulationNodeFactory,
@@ -61,11 +64,19 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
         var sim = simulationFileLoader.Load(simulationFilePath);
         interfaceSimulator.Load(sim);
 
+        var vehicleData = simulationFileLoader.LoadVehicleData(simulationFilePath);
+        if (vehicleData != null)
+        {
+            interfaceSimulator.LoadVehicleData(vehicleData);
+        }
+
         var vehicleTracks = simulationFileLoader.LoadVehicleTracks(simulationFilePath);
         if (vehicleTracks != null)
         {
             interfaceSimulator.LoadVehicleTracks(vehicleTracks);
         }
+
+        signalQualityControl?.Attach(interfaceSimulator.SignalQualitySimulator);
     }
 
     public override bool SendMessage(byte[] messageBytes, int byteCount)
@@ -91,6 +102,7 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
     public override void Close()
     {
         logger.LogDebug("Connection close requested, stopping simulator");
+        signalQualityControl?.Detach(interfaceSimulator.SignalQualitySimulator);
         interfaceSimulator.Stop();
         connectionState = InterfaceConnectionState.Disconnected;
     }
@@ -103,6 +115,7 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
 
     public void Dispose()
     {
+        signalQualityControl?.Detach(interfaceSimulator.SignalQualitySimulator);
         interfaceSimulator.Dispose();
     }
 }

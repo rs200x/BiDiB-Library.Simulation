@@ -7,96 +7,64 @@ using org.bidib.Net.Core.Enumerations;
 using org.bidib.Net.Core.Message;
 using org.bidib.Net.Core.Models.Messages.Input;
 using org.bidib.Net.Core.Utils;
+using org.bidib.Net.Simulation.Models.VehicleData;
+using org.bidib.Net.Simulation.Services;
 
 namespace org.bidib.Net.Simulation.Models.Nodes;
 
 public class GbmBoostMaster : GbmBoostNode
 {
-    private readonly Dictionary<int, List<CvValue>> locoCvData = [];
+    private readonly Dictionary<int, List<VehicleCvData>> locoCvData;
     private readonly Dictionary<ushort, DriveState> driveStates = [];
 
     public GbmBoostMaster()
     {
-        locoCvData.Add(3, [
-            new CvValue(1) { Value = 3 },
-            new CvValue(8) { Value = 145 },
-            new CvValue(17) { Value = 0 },
-            new CvValue(18) { Value = 0 },
-            new CvValue(29) { Value = 1 },
-            new CvValue(250) { Value = 166 }]);
+        locoCvData = DefaultVehicleData.CreateDefaultCvSeeds();
+    }
 
-        locoCvData.Add(4, [
-            new CvValue(8) { Value = 97 },
-            new CvValue(7) { Value = 115 },
-            new CvValue(261) { Value = 218 }
-        ]);
-        locoCvData.Add(5, [new CvValue(8) { Value = 151 }]);
-        locoCvData.Add(6, [
-            new CvValue(8) { Value = 151 },
-            new CvValue(7) { Value = 255 },
-            new CvValue(261) { Value = 71 },
-            new CvValue(262) { Value = 0 },
-            new CvValue(263) { Value = 0 },
-            new CvValue(264) { Value = 2 }
-        ]);
-        locoCvData.Add(128, [
-            new CvValue(8) { Value = 151 },
-            new CvValue(7) { Value = 255 },
-            new CvValue(261) { Value = 179 },
-            new CvValue(262) { Value = 0 },
-            new CvValue(263) { Value = 0 },
-            new CvValue(264) { Value = 2 }
-        ]);
-        locoCvData.Add(75, [
-            new CvValue(8) { Value = 151 },
-            new CvValue(7) { Value = 255 },
-            new CvValue(261) { Value = 104 },
-            new CvValue(262) { Value = 0 },
-            new CvValue(263) { Value = 0 },
-            new CvValue(264) { Value = 2 },
-            new CvValue(285) { Value = 1 },
-            new CvValue(286) { Value = 2 },
-            new CvValue(287) { Value = 14 },
-            new CvValue(288) { Value = 4 }
-        ]);
-        
-        // Zimo MN180N18 5.21
-        locoCvData.Add(27, [
-            new CvValue(1) { Value = 3 },
-            new CvValue(8) { Value = 145 },
-            new CvValue(250) { Value = 127 },
-            new CvValue(7) { Value = 5 },
-            new CvValue(65) { Value = 21 }]);
-        
-        // D&H PD18A
-        locoCvData.Add(30, [
-            new CvValue(8) { Value = 97 },
-            new CvValue(7) { Value = 12 },
-            new CvValue(261) { Value = 134 },
-            new CvValue(262) { Value = 3 },
-            new CvValue(264) { Value = 12 },
-            new CvValue(265) { Value = 50 }
-        ]);
-        
-        // RTB D16
-        locoCvData.Add(85, [
-            new CvValue(8) { Value = 13 },
-            new CvValue(107) { Value = 1 },
-            new CvValue(108) { Value = 9 },
-            new CvValue(97) { Value = 96 },
-            new CvValue(98) { Value = 209 },
-        ]);
-        
-        // OpenCar V5
-        locoCvData.Add(90, [
-            new CvValue(8) { Value = 13 },
-            new CvValue(107) { Value = 1 },
-            new CvValue(108) { Value = 1 },
-            new CvValue(111) { Value = 50 },
-            new CvValue(7) { Value = 5 },
-            new CvValue(109) { Value = 27 },
-            new CvValue(110) { Value = 1 }
-        ]);
+    public void ApplyVehicleData(VehicleDataConfig vehicleDataConfig)
+    {
+        if (vehicleDataConfig?.Vehicles == null)
+        {
+            return;
+        }
+
+        foreach (var vehicle in vehicleDataConfig.Vehicles)
+        {
+            if (vehicle == null || vehicle.Address == 0 || vehicle.ConfigurationVariables == null || vehicle.ConfigurationVariables.Length == 0)
+            {
+                continue;
+            }
+
+            if (!locoCvData.TryGetValue(vehicle.Address, out var cvList))
+            {
+                cvList = [];
+                locoCvData[vehicle.Address] = cvList;
+            }
+
+            foreach (var cv in vehicle.ConfigurationVariables)
+            {
+                if (cv == null || cv.Number <= 0)
+                {
+                    continue;
+                }
+
+                var existing = cvList.FirstOrDefault(x => x.Number == cv.Number);
+                if (existing != null)
+                {
+                    existing.Value = cv.Value;
+                }
+                else
+                {
+                    cvList.Add(new VehicleCvData { Number = cv.Number, Value = cv.Value });
+                }
+            }
+        }
+    }
+
+    public IReadOnlyList<VehicleCvData> GetVehicleCvs(int address)
+    {
+        return locoCvData.TryGetValue(address, out var cvs) ? cvs : [];
     }
 
     protected override void PrepareFeatures()
@@ -148,7 +116,7 @@ public class GbmBoostMaster : GbmBoostNode
                 int cvNumber = BitConverter.ToInt16([message.MessageParameters[6], message.MessageParameters[7]], 0) + 1;
                 if (locoCvData[address].All(x => x.Number != cvNumber))
                 {
-                    locoCvData[address].Add(new CvValue(cvNumber) { Value = Convert.ToByte(StaticRandom.Instance.Next(255)) });
+                    locoCvData[address].Add(new VehicleCvData { Number = cvNumber, Value = Convert.ToByte(StaticRandom.Instance.Next(255)) });
                 }
 
                 var optCode = (CommandStationProgPoMOpCode)message.MessageParameters[5];
@@ -374,12 +342,5 @@ public class GbmBoostMaster : GbmBoostNode
         public byte CurrentSpeed { get; set; }
         public byte AddressLow { get; set; }
         public byte AddressHigh { get; set; }
-    }
-
-    private sealed class CvValue(int number)
-    {
-        public int Number { get; } = number;
-
-        public byte Value { get; set; }
     }
 }

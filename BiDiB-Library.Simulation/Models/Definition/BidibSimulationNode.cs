@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Xml.Serialization;
 using Newtonsoft.Json;
 using org.bidib.Net.Core.Models;
@@ -37,5 +38,13 @@ public class BidibSimulationNode : Core.Models.BiDiB.Node
     [XmlArrayItem("bidibNode", IsNullable = false, Namespace = Namespaces.Simulation30NamespaceUrl)]
     [JsonProperty(Order = 40)]
     public BidibSimulationNode[] SubNodes { get; set; }
+
+    /// <summary>
+    /// Optional per-port signal quality start values (portNumber -> quality 0..100)
+    /// extracted from the simulation file without polluting Core.Models.BiDiB.FeedbackPort.
+    /// </summary>
+    [XmlIgnore]
+    [JsonIgnore]
+    public Dictionary<int, int> FeedbackPortSignalQualities { get; set; } = [];
 }
 

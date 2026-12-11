@@ -15,18 +15,21 @@ public class ConnectionControllerFactory : IConnectionControllerFactory
     private readonly ISimulationNodeFactory simulationNodeFactory;
     private readonly ISimulationFileLoader simulationFileLoader;
     private readonly ILoggerFactory loggerFactory;
+    private readonly ISimulationSignalQualityControl signalQualityControl;
 
     [ImportingConstructor]
     public ConnectionControllerFactory(
         IBiDiBMessageExtractor messageExtractor, 
         ISimulationNodeFactory simulationNodeFactory, 
         ISimulationFileLoader simulationFileLoader,
-        ILoggerFactory loggerFactory)
+        ILoggerFactory loggerFactory,
+        ISimulationSignalQualityControl signalQualityControl = null)
     {
         this.messageExtractor = messageExtractor;
         this.simulationNodeFactory = simulationNodeFactory;
         this.simulationFileLoader = simulationFileLoader;
         this.loggerFactory = loggerFactory;
+        this.signalQualityControl = signalQualityControl;
     }
 
     /// <inheritdoc />
@@ -35,7 +38,7 @@ public class ConnectionControllerFactory : IConnectionControllerFactory
     /// <inheritdoc />
     public IConnectionController GetController(IConnectionConfig connectionConfig)
     {
-        var controller = new SimulationController(messageExtractor, simulationNodeFactory, simulationFileLoader, loggerFactory);
+        var controller = new SimulationController(messageExtractor, simulationNodeFactory, simulationFileLoader, loggerFactory, signalQualityControl);
         controller.Initialize(connectionConfig as ISimulationConfig);
 
         return controller;

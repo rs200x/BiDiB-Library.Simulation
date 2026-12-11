@@ -97,6 +97,7 @@ internal sealed class VehicleTrackRunner
                         // Slightly vary speed each interval to simulate acceleration/deceleration
                         speed = (short)Math.Clamp(speed + StaticRandom.Instance.Next(-5, 6), 10, 126);
                         node.SendVehicleDynState(segment.PortNumber, vehicle.Address, speed);
+                        node.SendVehicleSignalQuality(segment.PortNumber, vehicle.Address);
                         node.SendVehicleSpeed(vehicle.Address, (byte)speed);
                     }
                 }

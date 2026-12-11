@@ -197,7 +197,6 @@ public class GbmBoostNode : SimulationNode
         }
 
         SendTrackVoltage(feedbackIndex);
-        SendSignalQuality(feedbackIndex);
     }
 
     private void SendTrackVoltage(int feedbackIndex)
@@ -210,21 +209,6 @@ public class GbmBoostNode : SimulationNode
         parameters.AddRange(BitConverter.GetBytes(Convert.ToInt16(StaticRandom.Instance.Next(0, 10))));
         parameters.Add((byte)DynState.TrackVoltage);
         parameters.Add((byte)StaticRandom.Instance.Next(100, 200));
-
-        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE,
-            LastSequenceNumber++, parameters.ToArray()));
-    }
-
-    private void SendSignalQuality(int feedbackIndex)
-    {
-        var parameters = new List<byte>
-        {
-            (byte) FeedbackPorts[feedbackIndex].Number,
-        };
-
-        parameters.AddRange(BitConverter.GetBytes(Convert.ToInt16(StaticRandom.Instance.Next(0, 10))));
-        parameters.Add((byte)DynState.SignalQuality);
-        parameters.Add((byte)StaticRandom.Instance.Next(0, 100));
 
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE,
             LastSequenceNumber++, parameters.ToArray()));

@@ -1,0 +1,27 @@
+{
+  "vehicles": [
+    {
+      "address": 3,
+      "minDwellSeconds": 3,
+      "maxDwellSeconds": 8,
+      "track": [
+        { "nodeAddress": "1", "portNumber": 0 },
+        { "nodeAddress": "1", "portNumber": 1 },
+        { "nodeAddress": "1", "portNumber": 2 },
+        { "nodeAddress": "1", "portNumber": 3 },
+        { "nodeAddress": "1", "portNumber": 4 },
+        { "nodeAddress": "1", "portNumber": 5 }
+      ]
+    },
+    {
+      "address": 5,
+      "minDwellSeconds": 4,
+      "maxDwellSeconds": 12,
+      "track": [
+        { "nodeAddress": "1", "portNumber": 10 },
+        { "nodeAddress": "1", "portNumber": 11 },
+        { "nodeAddress": "1", "portNumber": 12 }
+      ]
+    }
+  ]
+}

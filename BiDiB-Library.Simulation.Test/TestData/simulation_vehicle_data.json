@@ -1,0 +1,27 @@
+{
+    "vehicles": [
+        {
+            "address": 3,
+            "signalQuality": 90,
+            "feedbackPorts": [
+                {
+                    "nodeAddress": "1",
+                    "portNumber": 0,
+                    "signalQuality": 85
+                }
+            ],
+            "configurationVariables": [
+                {
+                    "number": 1,
+                    "value": 3
+                },
+                {
+                    "number": 8,
+                    "value": 145
+                },
+                {
+                }
+            ]
+        }
+    ]
+}

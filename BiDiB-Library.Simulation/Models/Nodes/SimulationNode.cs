@@ -48,6 +48,8 @@ public class SimulationNode : Node, IDisposable
     public string ProtocolVersion { get; set; }
     public string ProductName { get; set; }
 
+    public Services.ISignalQualitySimulator SignalQualitySimulator { get; set; }
+
     protected Action<byte[]> AddResponse { get; private set; }
 
     protected byte LastSequenceNumber { get; set; }
@@ -60,6 +62,9 @@ public class SimulationNode : Node, IDisposable
         DccState is CommandStationState.BIDIB_CS_STATE_GO or CommandStationState.BIDIB_CS_STATE_GO_IGN_WD;
 
     internal bool IsDccEnabled => IsDccOn;
+
+    protected bool HasDynStateIntervalFeature =>
+        this.GetFeature(BiDiBFeature.FEATURE_BM_DYN_STATE_INTERVAL) != null;
 
     public void Initialize(Action<byte[]> addResponse)
     {
@@ -76,10 +81,19 @@ public class SimulationNode : Node, IDisposable
         var feature = this.GetFeature(BiDiBFeature.FEATURE_BM_SIZE);
         if (feature?.Value > 0)
         {
+            var existingByNumber = FeedbackPorts?.ToDictionary(p => p.Number) ?? new Dictionary<int, FeedbackPort>();
             var feedbackPorts = new List<FeedbackPort>();
             for (var i = 0; i < feature.Value; i++)
             {
-                feedbackPorts.Add(new FeedbackPort { Number = i, IsFree = true });
+                if (existingByNumber.TryGetValue(i, out var existing))
+                {
+                    existing.IsFree = true;
+                    feedbackPorts.Add(existing);
+                }
+                else
+                {
+                    feedbackPorts.Add(new FeedbackPort { Number = i, IsFree = true });
+                }
             }
 
             FeedbackPorts = [..feedbackPorts];
@@ -894,20 +908,21 @@ public class SimulationNode : Node, IDisposable
             return;
         }
 
-        var feedbackIndex = StaticRandom.Instance.Next(0, FeedbackPorts.Length - 1);
-        if (FeedbackPorts[feedbackIndex].IsFree)
+        var feedbackIndex = StaticRandom.Instance.Next(0, FeedbackPorts.Length);
+        var port = FeedbackPorts[feedbackIndex];
+        if (port.IsFree)
         {
             return;
         }
 
-        if (vehicleControlledPorts.Contains(FeedbackPorts[feedbackIndex].Number))
+        if (vehicleControlledPorts.Contains(port.Number))
         {
             return;
         }
 
         var parameters = new List<byte>
         {
-            (byte)FeedbackPorts[feedbackIndex].Number,
+            (byte)port.Number,
             0x03,
             0x80,
             (byte)DynState.Distance
@@ -920,10 +935,17 @@ public class SimulationNode : Node, IDisposable
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE,
             LastSequenceNumber++, [.. parameters]));
 
+        if (HasDynStateIntervalFeature)
+        {
+            var vehicleAddress = port.Occupancies?.FirstOrDefault()?.Address
+                ?? (ushort)StaticRandom.Instance.Next(1, 10);
+            SendVehicleSignalQuality(port.Number, vehicleAddress);
+        }
+
         var currentValue = (byte)StaticRandom.Instance.Next(0, 255);
         var currParams = new List<byte>
         {
-            (byte)FeedbackPorts[feedbackIndex].Number,
+            (byte)port.Number,
             currentValue
         };
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_CURRENT,
@@ -1057,6 +1079,32 @@ public class SimulationNode : Node, IDisposable
 
         AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE,
             LastSequenceNumber++, [.. parameters]));
+    }
+
+    public void SendVehicleSignalQuality(int portNumber, ushort vehicleAddress)
+    {
+        if (AddResponse == null || vehicleAddress == 0 || !HasDynStateIntervalFeature)
+        {
+            return;
+        }
+
+        var nodeAddress = string.Join('.', Address ?? [0]);
+        var wireValue = SignalQualitySimulator != null
+            ? SignalQualitySimulator.GetWireSignalQuality(nodeAddress, portNumber, vehicleAddress)
+            : (byte)0;
+
+        var addrBytes = BitConverter.GetBytes(vehicleAddress);
+        var parameters = new byte[]
+        {
+            (byte)portNumber,
+            addrBytes[0],
+            addrBytes[1],
+            (byte)DynState.SignalQuality,
+            wireValue
+        };
+
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_DYN_STATE,
+            LastSequenceNumber++, parameters));
     }
 
     internal void SendVehicleSpeed(ushort vehicleAddress, byte speed)
