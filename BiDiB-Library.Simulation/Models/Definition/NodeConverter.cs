@@ -13,7 +13,7 @@ public class NodeConverter : JsonConverter
         {
             jObject = JObject.Load(reader);
         }
-        catch
+        catch (JsonException)
         {
             return null;
         }

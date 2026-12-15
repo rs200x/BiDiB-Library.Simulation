@@ -29,9 +29,17 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     public ISignalQualitySimulator SignalQualitySimulator { get; } = new SignalQualitySimulator();
 
 
-    public BiDiBInterfaceSimulator(IBiDiBMessageExtractor messageExtractor, 
+    public BiDiBInterfaceSimulator(
+        IBiDiBMessageExtractor messageExtractor,
+        ISimulationNodeFactory simulationNodeFactory)
+        : this(messageExtractor, simulationNodeFactory, true, null)
+    {
+    }
+
+    public BiDiBInterfaceSimulator(
+        IBiDiBMessageExtractor messageExtractor,
         ISimulationNodeFactory simulationNodeFactory,
-        ILoggerFactory loggerFactory = null)
+        ILoggerFactory loggerFactory)
         : this(messageExtractor, simulationNodeFactory, true, loggerFactory)
     {
     }
@@ -39,8 +47,16 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     public BiDiBInterfaceSimulator(
         IBiDiBMessageExtractor messageExtractor,
         ISimulationNodeFactory simulationNodeFactory,
+        bool useMessageSecurity)
+        : this(messageExtractor, simulationNodeFactory, useMessageSecurity, null)
+    {
+    }
+
+    public BiDiBInterfaceSimulator(
+        IBiDiBMessageExtractor messageExtractor,
+        ISimulationNodeFactory simulationNodeFactory,
         bool useMessageSecurity,
-        ILoggerFactory loggerFactory = null)
+        ILoggerFactory loggerFactory)
     {
         this.messageExtractor = messageExtractor;
         this.simulationNodeFactory = simulationNodeFactory;
@@ -269,6 +285,11 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
 
     public void Dispose()
     {
+        foreach (var runner in vehicleRunners)
+        {
+            runner.Dispose();
+        }
+
         outputMessageQueue?.Dispose();
         inputMessageQueue?.Dispose();
     }

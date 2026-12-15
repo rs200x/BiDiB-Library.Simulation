@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using org.bidib.Net.Simulation.Models.VehicleData;
 
 namespace org.bidib.Net.Simulation.Services;
@@ -17,9 +18,9 @@ namespace org.bidib.Net.Simulation.Services;
 /// </summary>
 public sealed class SignalQualitySimulator : ISignalQualitySimulator
 {
-    public const int DefaultQuality = 100;
+    public static int DefaultQuality => 100;
 
-    private readonly object syncRoot = new();
+    private readonly Lock syncRoot = new();
     private readonly Random random;
     private readonly double portDegradationChance;
     private readonly double vehicleDegradationChance;
@@ -33,12 +34,25 @@ public sealed class SignalQualitySimulator : ISignalQualitySimulator
     private readonly Dictionary<(string NodeAddress, int PortNumber), int> portDegradation = [];
     private readonly Dictionary<ushort, int> vehicleDegradation = [];
 
+    public SignalQualitySimulator()
+        : this(null, 0.12, 0.08, 1, 6)
+    {
+    }
+
     public SignalQualitySimulator(
-        Random random = null,
-        double portDegradationChance = 0.12,
-        double vehicleDegradationChance = 0.08,
-        int minDegradationStep = 1,
-        int maxDegradationStep = 6)
+        Random random,
+        double portDegradationChance,
+        double vehicleDegradationChance)
+        : this(random, portDegradationChance, vehicleDegradationChance, 1, 6)
+    {
+    }
+
+    public SignalQualitySimulator(
+        Random random,
+        double portDegradationChance,
+        double vehicleDegradationChance,
+        int minDegradationStep,
+        int maxDegradationStep)
     {
         this.random = random ?? Random.Shared;
         this.portDegradationChance = Math.Clamp(portDegradationChance, 0.0, 1.0);
@@ -62,7 +76,7 @@ public sealed class SignalQualitySimulator : ISignalQualitySimulator
         var normalizedNode = NormalizeNodeAddress(nodeAddress);
         lock (syncRoot)
         {
-            portStartQualities[(normalizedNode, portNumber)] = signalQuality!.Value;
+            portStartQualities[(normalizedNode, portNumber)] = signalQuality ?? DefaultQuality;
         }
     }
 
@@ -77,38 +91,43 @@ public sealed class SignalQualitySimulator : ISignalQualitySimulator
         {
             foreach (var vehicle in config.Vehicles)
             {
-                if (vehicle == null || vehicle.Address == 0)
-                {
-                    continue;
-                }
-
-                if (IsValidQuality(vehicle.SignalQuality))
-                {
-                    vehicleStartQualities[vehicle.Address] = vehicle.SignalQuality!.Value;
-                }
-
-                if (vehicle.FeedbackPorts == null)
-                {
-                    continue;
-                }
-
-                foreach (var port in vehicle.FeedbackPorts)
-                {
-                    if (port == null || string.IsNullOrWhiteSpace(port.NodeAddress) || port.PortNumber < 0)
-                    {
-                        continue;
-                    }
-
-                    if (!IsValidQuality(port.SignalQuality))
-                    {
-                        continue;
-                    }
-
-                    var normalizedNode = NormalizeNodeAddress(port.NodeAddress);
-                    vehiclePortStartQualities[(vehicle.Address, normalizedNode, port.PortNumber)] = port.SignalQuality!.Value;
-                }
+                LoadVehicleEntryUnsafe(vehicle);
             }
         }
+    }
+
+    private void LoadVehicleEntryUnsafe(VehicleDataDefinition vehicle)
+    {
+        if (vehicle == null || vehicle.Address == 0)
+        {
+            return;
+        }
+
+        if (IsValidQuality(vehicle.SignalQuality))
+        {
+            vehicleStartQualities[vehicle.Address] = vehicle.SignalQuality ?? DefaultQuality;
+        }
+
+        if (vehicle.FeedbackPorts == null)
+        {
+            return;
+        }
+
+        foreach (var port in vehicle.FeedbackPorts)
+        {
+            LoadVehiclePortUnsafe(vehicle.Address, port);
+        }
+    }
+
+    private void LoadVehiclePortUnsafe(ushort vehicleAddress, VehicleFeedbackPortData port)
+    {
+        if (port == null || string.IsNullOrWhiteSpace(port.NodeAddress) || port.PortNumber < 0 || !IsValidQuality(port.SignalQuality))
+        {
+            return;
+        }
+
+        var normalizedNode = NormalizeNodeAddress(port.NodeAddress);
+        vehiclePortStartQualities[(vehicleAddress, normalizedNode, port.PortNumber)] = port.SignalQuality ?? DefaultQuality;
     }
 
     public int ResolveInitialQuality(string nodeAddress, int portNumber, ushort vehicleAddress)
@@ -121,7 +140,12 @@ public sealed class SignalQualitySimulator : ISignalQualitySimulator
         }
     }
 
-    public int GetSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation = true)
+    public int GetSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress)
+    {
+        return GetSignalQuality(nodeAddress, portNumber, vehicleAddress, true);
+    }
+
+    public int GetSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation)
     {
         var normalizedNode = NormalizeNodeAddress(nodeAddress);
         var portKey = (normalizedNode, portNumber);
@@ -145,7 +169,12 @@ public sealed class SignalQualitySimulator : ISignalQualitySimulator
         }
     }
 
-    public byte GetWireSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation = true)
+    public byte GetWireSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress)
+    {
+        return GetWireSignalQuality(nodeAddress, portNumber, vehicleAddress, true);
+    }
+
+    public byte GetWireSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation)
     {
         var quality = GetSignalQuality(nodeAddress, portNumber, vehicleAddress, advanceDegradation);
         return ToWireValue(quality);
@@ -312,7 +341,7 @@ public sealed class SignalQualitySimulator : ISignalQualitySimulator
 
 public sealed class SimulationSignalQualityControl : ISimulationSignalQualityControl
 {
-    private readonly object syncRoot = new();
+    private readonly Lock syncRoot = new();
     private ISignalQualitySimulator activeSimulator;
 
     public void Attach(ISignalQualitySimulator simulator)

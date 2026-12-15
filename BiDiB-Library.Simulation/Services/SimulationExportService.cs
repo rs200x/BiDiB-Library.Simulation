@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.Globalization;
 using System.Linq;
@@ -15,6 +16,8 @@ namespace org.bidib.Net.Simulation.Services;
 [method: ImportingConstructor]
 public class SimulationExportService(IJsonService jsonService) : ISimulationExportService
 {
+    private readonly IJsonService jsonService = jsonService ?? throw new ArgumentNullException(nameof(jsonService));
+
     public void Export(ICollection<BiDiBNode> nodes, string filePath)
     {
         var root = nodes.FirstOrDefault(x => x.GetAddress() == 0);
@@ -44,7 +47,7 @@ public class SimulationExportService(IJsonService jsonService) : ISimulationExpo
     {
         var simNode = new TNode
         {
-            Address = node.Address.Last().ToString(CultureInfo.InvariantCulture),
+            Address = node.Address[^1].ToString(CultureInfo.InvariantCulture),
             SoftwareVersion = node.SoftwareVersionString,
             ProtocolVersion = node.ProtocolVersionString,
             UserName = node.FullUserName,
@@ -70,11 +73,6 @@ public class SimulationExportService(IJsonService jsonService) : ISimulationExpo
         return (from node in nodes where IsOnSameLevel(parent.Address, node.Address) select ToNode(node)).ToList();
 
         Node ToNode(BiDiBNode node) => node.HasSubNodesFunctions ? GetNode<Hub>(node, nodes) : GetNode<Node>(node, nodes);
-    }
-
-    private static bool HasChildren(ICollection<BiDiBNode> nodes, BiDiBNode parent)
-    {
-        return nodes.Any(node => IsOnSameLevel(parent.Address, node.Address));
     }
 
     private static bool IsOnSameLevel(byte[] parentAddress, byte[] childAddress)

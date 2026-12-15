@@ -45,6 +45,6 @@ public class BidibSimulationNode : Core.Models.BiDiB.Node
     /// </summary>
     [XmlIgnore]
     [JsonIgnore]
-    public Dictionary<int, int> FeedbackPortSignalQualities { get; set; } = [];
+    public Dictionary<int, int> FeedbackPortSignalQualities { get; } = [];
 }
 

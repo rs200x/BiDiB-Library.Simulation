@@ -3,8 +3,10 @@ using System.ComponentModel.Composition;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using org.bidib.Net.Core.Models;
 using org.bidib.Net.Core.Models.Xml;
@@ -19,6 +21,8 @@ namespace org.bidib.Net.Simulation.Services;
 [PartCreationPolicy(CreationPolicy.Shared)]
 public class SimulationFileLoader : ISimulationFileLoader
 {
+    private const string JsonExtension = ".json";
+
     private readonly IIoService ioService;
     private readonly IXmlService xmlService;
     private readonly IJsonService jsonService;
@@ -52,14 +56,19 @@ public class SimulationFileLoader : ISimulationFileLoader
         }
         
         logger.LogWarning("Using sample sim definition");
-        return BidibSimulationMapper.Map(SimulationDefinition.Sample);
+        return SimulationDefinition3.Sample;
     }
 
     public VehicleTrackConfig LoadVehicleTracks(string simulationFilePath)
     {
+        if (string.IsNullOrWhiteSpace(simulationFilePath))
+        {
+            return null;
+        }
+
         var vehicleTracksPath = simulationFilePath
-            .Replace(".xml", ".json")
-            .Replace(".json", "_vehicle_tracks.json");
+            .Replace(".xml", JsonExtension, StringComparison.OrdinalIgnoreCase)
+            .Replace(JsonExtension, "_vehicle_tracks.json", StringComparison.OrdinalIgnoreCase);
         if (!ioService.FileExists(vehicleTracksPath))
         {
             logger.LogDebug("No *_vehicle_tracks.json found alongside simulation file at '{Path}'", vehicleTracksPath);
@@ -85,8 +94,8 @@ public class SimulationFileLoader : ISimulationFileLoader
         }
 
         var vehicleDataPath = simulationFilePath
-            .Replace(".xml", ".json", StringComparison.OrdinalIgnoreCase)
-            .Replace(".json", "_vehicle_data.json", StringComparison.OrdinalIgnoreCase);
+            .Replace(".xml", JsonExtension, StringComparison.OrdinalIgnoreCase)
+            .Replace(JsonExtension, "_vehicle_data.json", StringComparison.OrdinalIgnoreCase);
 
         if (!ioService.FileExists(vehicleDataPath))
         {
@@ -115,7 +124,7 @@ public class SimulationFileLoader : ISimulationFileLoader
             {
                 return LoadDefinitionFromXml(simulationFilePath);
             }
-            case ".json":
+            case JsonExtension:
             {
                 return LoadDefinitionFromJson(simulationFilePath);
             }
@@ -229,7 +238,7 @@ public class SimulationFileLoader : ISimulationFileLoader
                 ExtractPortSignalQualitiesFromXmlNode(rootNodeElement, definition.BidibNode);
             }
         }
-        catch (Exception ex)
+        catch (XmlException ex)
         {
             logger.LogDebug(ex, "Could not parse optional feedbackPort signalQuality attributes from XML '{Path}'", simulationFilePath);
         }
@@ -293,7 +302,7 @@ public class SimulationFileLoader : ISimulationFileLoader
                 ExtractPortSignalQualitiesFromJsonNode(rootNodeToken, definition.BidibNode);
             }
         }
-        catch (Exception ex)
+        catch (JsonException ex)
         {
             logger.LogDebug(ex, "Could not parse optional feedbackPort signalQuality properties from JSON '{Path}'", simulationFilePath);
         }
@@ -301,18 +310,7 @@ public class SimulationFileLoader : ISimulationFileLoader
 
     private static void ExtractPortSignalQualitiesFromJsonNode(JObject nodeObject, BidibSimulationNode simNode)
     {
-        if (nodeObject.GetValue("feedbackPorts", StringComparison.OrdinalIgnoreCase) is JArray feedbackPorts)
-        {
-            foreach (var portObject in feedbackPorts.OfType<JObject>())
-            {
-                var numberToken = portObject.GetValue("number", StringComparison.OrdinalIgnoreCase);
-                var qualityToken = portObject.GetValue("signalQuality", StringComparison.OrdinalIgnoreCase);
-                if (numberToken?.Type == JTokenType.Integer && qualityToken?.Type == JTokenType.Integer)
-                {
-                    simNode.FeedbackPortSignalQualities[numberToken.Value<int>()] = qualityToken.Value<int>();
-                }
-            }
-        }
+        ExtractFeedbackPortSignalQualitiesFromJson(nodeObject, simNode);
 
         if (simNode.SubNodes is not { Length: > 0 })
         {
@@ -330,6 +328,24 @@ public class SimulationFileLoader : ISimulationFileLoader
             if (subNodes[i] is JObject childObject)
             {
                 ExtractPortSignalQualitiesFromJsonNode(childObject, simNode.SubNodes[i]);
+            }
+        }
+    }
+
+    private static void ExtractFeedbackPortSignalQualitiesFromJson(JObject nodeObject, BidibSimulationNode simNode)
+    {
+        if (nodeObject.GetValue("feedbackPorts", StringComparison.OrdinalIgnoreCase) is not JArray feedbackPorts)
+        {
+            return;
+        }
+
+        foreach (var portObject in feedbackPorts.OfType<JObject>())
+        {
+            var numberToken = portObject.GetValue("number", StringComparison.OrdinalIgnoreCase);
+            var qualityToken = portObject.GetValue("signalQuality", StringComparison.OrdinalIgnoreCase);
+            if (numberToken?.Type == JTokenType.Integer && qualityToken?.Type == JTokenType.Integer)
+            {
+                simNode.FeedbackPortSignalQualities[numberToken.Value<int>()] = qualityToken.Value<int>();
             }
         }
     }

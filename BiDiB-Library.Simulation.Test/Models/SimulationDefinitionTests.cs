@@ -64,7 +64,6 @@ public class SimulationDefinitionTests : TestClass
         var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
         jsonDefinition.Should().NotBeNull();
         jsonDefinition.Should().BeEquivalentTo(definition);
-        //Validate(definition);
     }
 
     [TestMethod]
@@ -90,7 +89,6 @@ public class SimulationDefinitionTests : TestClass
         var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
         jsonDefinition.Should().NotBeNull();
         jsonDefinition.Should().BeEquivalentTo(definition);
-        //Validate(definition);
     }
 
     [TestMethod]
@@ -106,7 +104,7 @@ public class SimulationDefinitionTests : TestClass
         definition.Should().NotBeNull();
 
         definition.BidibNode.Should().NotBeNull();
-        definition.BidibNode.SubNodes.Should().HaveCount(3);
+        definition.BidibNode.SubNodes.Should().HaveCount(4);
 
         var jsonService = new JsonService(NullLoggerFactory.Instance);
         var jsonFilePath = Simulation30Flat5XmlFile.Replace(".xml", ".json");
@@ -116,7 +114,6 @@ public class SimulationDefinitionTests : TestClass
         var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
         jsonDefinition.Should().NotBeNull();
         jsonDefinition.Should().BeEquivalentTo(definition);
-        //Validate(definition);
     }
 
     [TestMethod]

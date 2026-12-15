@@ -53,33 +53,25 @@ public class SimulationNodeFactory(ILogger<SimulationNodeFactory> logger) : ISim
     }
     
 
+    private static readonly HashSet<int> OpenDccBootLoaderProductIds = [110, 111, 112, 119, 125, 131, 147];
+
     private static SimulationNode GetOpenDccNode(BidibSimulationNode node)
     {
-        switch (node.ProductId)
+        if (OpenDccBootLoaderProductIds.Contains(node.ProductId))
         {
-            case 110:
-            case 111:
-            case 112:
-            case 119:
-            case 125:
-            case 131:
-            case 147: return new BootLoaderNode();
-            case 103: return new GbmBoostNode();
-            case 104:
-            case 132: return new GbmBoostMaster();
-            case 114: return new OneHub();
-
-            case 120:
-                {
-                    return new StepControl();
-                }
-            case 124:
-                {
-                    return new S88TleNode();
-                }
-            case 32770: return new RfBasisNode();
-            default: return new SimulationNode();
+            return new BootLoaderNode();
         }
+
+        return node.ProductId switch
+        {
+            103 => new GbmBoostNode(),
+            104 or 132 => new GbmBoostMaster(),
+            114 => new OneHub(),
+            120 => new StepControl(),
+            124 => new S88TleNode(),
+            32770 => new RfBasisNode(),
+            _ => new SimulationNode()
+        };
     }
 
     private static SimulationNode GetTamsNode(BidibSimulationNode node)

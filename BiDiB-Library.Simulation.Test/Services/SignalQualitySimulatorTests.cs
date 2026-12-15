@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -292,12 +289,10 @@ public class SignalQualitySimulatorTests
 
         // Node WITH FEATURE_BM_DYN_STATE_INTERVAL (not a GbmBoostNode)
         var emittedWithFeature = new List<byte[]>();
-        using var nodeWithFeature = new SimulationNode
-        {
-            Address = [1],
-            Features = [new Feature { FeatureId = (byte)BiDiBFeature.FEATURE_BM_DYN_STATE_INTERVAL, Value = 0 }],
-            SignalQualitySimulator = sim
-        };
+        using var nodeWithFeature = new SimulationNode();
+        nodeWithFeature.Address = [1];
+        nodeWithFeature.Features = [new Feature { FeatureId = (byte)BiDiBFeature.FEATURE_BM_DYN_STATE_INTERVAL, Value = 0 }];
+        nodeWithFeature.SignalQualitySimulator = sim;
         nodeWithFeature.Initialize(emittedWithFeature.Add);
 
         nodeWithFeature.SendVehicleSignalQuality(0, 3);
@@ -311,12 +306,10 @@ public class SignalQualitySimulatorTests
 
         // Node WITHOUT FEATURE_BM_DYN_STATE_INTERVAL
         var emittedWithoutFeature = new List<byte[]>();
-        using var nodeWithoutFeature = new SimulationNode
-        {
-            Address = [2],
-            Features = [],
-            SignalQualitySimulator = sim
-        };
+        using var nodeWithoutFeature = new SimulationNode();
+        nodeWithoutFeature.Address = [2];
+        nodeWithoutFeature.Features = [];
+        nodeWithoutFeature.SignalQualitySimulator = sim;
         nodeWithoutFeature.Initialize(emittedWithoutFeature.Add);
 
         nodeWithoutFeature.SendVehicleSignalQuality(0, 3);

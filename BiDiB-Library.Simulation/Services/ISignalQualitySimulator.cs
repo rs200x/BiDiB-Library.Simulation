@@ -10,9 +10,13 @@ public interface ISignalQualitySimulator
 
     int ResolveInitialQuality(string nodeAddress, int portNumber, ushort vehicleAddress);
 
-    int GetSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation = true);
+    int GetSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress);
 
-    byte GetWireSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation = true);
+    int GetSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation);
+
+    byte GetWireSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress);
+
+    byte GetWireSignalQuality(string nodeAddress, int portNumber, ushort vehicleAddress, bool advanceDegradation);
 
     void DegradePort(string nodeAddress, int portNumber, int amount);
 

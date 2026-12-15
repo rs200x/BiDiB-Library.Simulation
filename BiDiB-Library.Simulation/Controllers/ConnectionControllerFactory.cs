@@ -17,13 +17,22 @@ public class ConnectionControllerFactory : IConnectionControllerFactory
     private readonly ILoggerFactory loggerFactory;
     private readonly ISimulationSignalQualityControl signalQualityControl;
 
+    public ConnectionControllerFactory(
+        IBiDiBMessageExtractor messageExtractor,
+        ISimulationNodeFactory simulationNodeFactory,
+        ISimulationFileLoader simulationFileLoader,
+        ILoggerFactory loggerFactory)
+        : this(messageExtractor, simulationNodeFactory, simulationFileLoader, loggerFactory, null)
+    {
+    }
+
     [ImportingConstructor]
     public ConnectionControllerFactory(
         IBiDiBMessageExtractor messageExtractor, 
         ISimulationNodeFactory simulationNodeFactory, 
         ISimulationFileLoader simulationFileLoader,
         ILoggerFactory loggerFactory,
-        ISimulationSignalQualityControl signalQualityControl = null)
+        ISimulationSignalQualityControl signalQualityControl)
     {
         this.messageExtractor = messageExtractor;
         this.simulationNodeFactory = simulationNodeFactory;

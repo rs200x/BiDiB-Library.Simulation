@@ -53,11 +53,11 @@ public class RfBasisNode : SimulationNode
 
         if(!SysEnabled || !IsDccOn) {return;}
 
-        SendContainerValue(0);
+        SendContainerValue();
 
     }
 
-    private void SendContainerValue(int feedbackIndex)
+    private void SendContainerValue()
     {
         var parameters = new List<byte>
         {

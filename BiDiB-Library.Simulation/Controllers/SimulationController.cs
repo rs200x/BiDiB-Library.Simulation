@@ -21,14 +21,22 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
 
     private readonly IBiDiBInterfaceSimulator interfaceSimulator;
     private InterfaceConnectionState connectionState = InterfaceConnectionState.Disconnected;
-    private string simulationFilePath;
+
+    public SimulationController(
+        IBiDiBMessageExtractor messageExtractor,
+        ISimulationNodeFactory simulationNodeFactory,
+        ISimulationFileLoader simulationFileLoader,
+        ILoggerFactory loggerFactory)
+        : this(messageExtractor, simulationNodeFactory, simulationFileLoader, loggerFactory, null)
+    {
+    }
 
     public SimulationController(
         IBiDiBMessageExtractor messageExtractor, 
         ISimulationNodeFactory simulationNodeFactory, 
         ISimulationFileLoader simulationFileLoader,
         ILoggerFactory loggerFactory,
-        ISimulationSignalQualityControl signalQualityControl = null)
+        ISimulationSignalQualityControl signalQualityControl)
     {
         this.simulationFileLoader = simulationFileLoader;
         this.signalQualityControl = signalQualityControl;
@@ -60,7 +68,7 @@ public sealed class SimulationController : ConnectionController<ISimulationConfi
             return;
         }
 
-        simulationFilePath = config.SimulationFilePath;
+        var simulationFilePath = config.SimulationFilePath;
         var sim = simulationFileLoader.Load(simulationFilePath);
         interfaceSimulator.Load(sim);
 

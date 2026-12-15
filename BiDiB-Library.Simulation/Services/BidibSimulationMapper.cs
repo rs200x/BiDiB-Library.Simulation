@@ -13,10 +13,12 @@ internal static class BidibSimulationMapper
     /// Maps the old (legacy/JSON) <see cref="SimulationDefinition"/> to the canonical
     /// <see cref="SimulationDefinition3"/> model used throughout the simulation pipeline.
     /// </summary>
-    public static SimulationDefinition3 Map(SimulationDefinition simulationDefinition)
+    internal static SimulationDefinition3 Map(SimulationDefinition simulationDefinition)
     {
         if (simulationDefinition?.Master == null)
+        {
             return null;
+        }
 
         var masterNode = MapNode(simulationDefinition.Master, simulationDefinition.Master.Nodes);
         return new SimulationDefinition3 { BidibNode = masterNode };
@@ -44,7 +46,9 @@ internal static class BidibSimulationMapper
                 .Select(f =>
                 {
                     if (!Enum.TryParse(f.Type, out BiDiBFeature featureType))
+                    {
                         return null;
+                    }
                     return new Feature { FeatureId = (byte)featureType, Value = (byte)f.Value };
                 })
                 .Where(f => f != null)

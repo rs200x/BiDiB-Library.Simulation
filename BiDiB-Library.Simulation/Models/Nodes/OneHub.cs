@@ -33,6 +33,8 @@ public class OneHub : SimulationNode
                 }
                 break;
             }
+            default:
+                break;
         }
     }
 }

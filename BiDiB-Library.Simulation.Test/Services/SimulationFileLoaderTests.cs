@@ -34,8 +34,11 @@ public class SimulationFileLoaderTests : TestClass<SimulationFileLoader>
         // Arrange
         ioService.Setup(x => x.GetFileExtension(It.IsAny<string>())).Returns(".json");
 
-        var simDef = new SimulationDefinition();
-        jsonService.Setup(x => x.LoadFromFile<SimulationDefinition>(It.IsAny<string>())).Returns(simDef);
+        var simDef = new SimulationDefinition3
+        {
+            BidibNode = new BidibSimulationNode()
+        };
+        jsonService.Setup(x => x.LoadFromFile<SimulationDefinition3>(It.IsAny<string>())).Returns(simDef);
 
         // Act
         var result = Target.Load("sim.json");
@@ -56,7 +59,7 @@ public class SimulationFileLoaderTests : TestClass<SimulationFileLoader>
         var result = Target.Load("sim.json");
 
         // Assert
-        result.Should().Be(SimulationDefinition.Sample);
+        result.Should().Be(SimulationDefinition3.Sample);
     }
 
     [TestMethod]
@@ -68,14 +71,29 @@ public class SimulationFileLoaderTests : TestClass<SimulationFileLoader>
         xmlService.Setup(x => x.ValidateFile(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new XmlValidationInfo(XmlValidationResult.Valid, string.Empty));
 
-        var simDef = new SimulationDefinition();
+        var simDef = new SimulationDefinition
+        {
+            Master = new Master
+            {
+                ProtocolVersion = "0.5",
+                SoftwareVersion = "0.0.1"
+            }
+        };
         xmlService.Setup(x => x.LoadFromFile<SimulationDefinition>(It.IsAny<string>())).Returns(simDef);
 
         // Act
-        var result = Target.Load("sim.xml");
+        var result = Target.Load("simulation.xml");
 
         // Assert
-        result.Should().Be(simDef);
+        var expected = new SimulationDefinition3
+        {
+            BidibNode = new BidibSimulationNode
+            {
+                Protocol = "0.5",
+                FirmwareRelease = "0.0.1"
+            }
+        };
+        result.Should().BeEquivalentTo(expected);
     }
 
     [TestMethod]
@@ -87,14 +105,14 @@ public class SimulationFileLoaderTests : TestClass<SimulationFileLoader>
         xmlService.Setup(x => x.ValidateFile(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new XmlValidationInfo(XmlValidationResult.ValidationError, string.Empty));
 
-        var simDef = new SimulationDefinition();
-        xmlService.Setup(x => x.LoadFromFile<SimulationDefinition>(It.IsAny<string>())).Returns(simDef);
+        var simDef = new SimulationDefinition3();
+        xmlService.Setup(x => x.LoadFromFile<SimulationDefinition3>(It.IsAny<string>())).Returns(simDef);
 
         // Act
         var result = Target.Load("sim.xml");
 
         // Assert
-        result.Should().Be(SimulationDefinition.Sample);
+        result.Should().Be(SimulationDefinition3.Sample);
     }
 
 
@@ -107,12 +125,12 @@ public class SimulationFileLoaderTests : TestClass<SimulationFileLoader>
         xmlService.Setup(x => x.ValidateFile(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
             .Returns(new XmlValidationInfo(XmlValidationResult.ValidationError, string.Empty));
 
-        xmlService.Setup(x => x.LoadFromFile<SimulationDefinition>(It.IsAny<string>())).Returns((SimulationDefinition)null!);
+        xmlService.Setup(x => x.LoadFromFile<SimulationDefinition3>(It.IsAny<string>())).Returns((SimulationDefinition3)null!);
 
         // Act
         var result = Target.Load("sim.xml");
 
         // Assert
-        result.Should().Be(SimulationDefinition.Sample);
+        result.Should().Be(SimulationDefinition3.Sample);
     }
 }

@@ -137,8 +137,6 @@ public class Node
 
     private void UpdateNodeInfo()
     {
-        //Array.Reverse(UniqueId);
-
         ClassId = UniqueId[0];
         ClassIdExtended = UniqueId[1];
         ManufacturerId = UniqueId[2];
@@ -163,7 +161,7 @@ public class Node
         UniqueIdLong = BitConverter.ToInt64(uniqueIdBytes, 0);
     }
 
-    public byte[] GetAddress()
+    public byte[] GetAddressBytes()
     {
         return Address.Split('.').Select(byte.Parse).ToArray();
     }

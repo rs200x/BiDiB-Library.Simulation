@@ -57,65 +57,36 @@ public class GbmBoostNode : SimulationNode
         switch (message.MessageType)
         {
             case BiDiBMessage.MSG_BOOST_ON:
-                {
-                    BoosterState = BoosterState.BIDIB_BST_STATE_ON;
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
-                        message.SequenceNumber, (byte)BoosterState.BIDIB_BST_STATE_ON));
-                    if (message.MessageParameters.Length > 0 && message.MessageParameters[0] == 0)
-                    {
-                        ForwardToChildren(message);
-                    }
-
-                    break;
-                }
+                HandleBoosterStateChange(message, BoosterState.BIDIB_BST_STATE_ON);
+                break;
 
             case BiDiBMessage.MSG_BOOST_OFF:
-                {
-                    BoosterState = BoosterState.BIDIB_BST_STATE_OFF;
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
-                        message.SequenceNumber, (byte)BoosterState.BIDIB_BST_STATE_OFF));
-                    if (message.MessageParameters.Length > 0 && message.MessageParameters[0] == 0)
-                    {
-                        ForwardToChildren(message);
-                    }
-
-                    break;
-                }
+                HandleBoosterStateChange(message, BoosterState.BIDIB_BST_STATE_OFF);
+                break;
 
             case BiDiBMessage.MSG_BOOST_QUERY:
-                {
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
-                        message.SequenceNumber, (byte)BoosterState.BIDIB_BST_STATE_OFF));
-                    break;
-                }
+                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
+                    message.SequenceNumber, (byte)BoosterState.BIDIB_BST_STATE_OFF));
+                break;
+
             case BiDiBMessage.MSG_CS_PROG:
-                {
-                    HandleCommandStationProgrammingMessageAsync(message).ConfigureAwait(false);
-                    break;
-                }
-                //case BiDiBMessage.MSG_CS_POM:
-                //    {
-                //        HandleCommandStationProgrammingOnMainMessageAsync(message).ConfigureAwait(false);
-                //        break;
-                //    }
+                HandleCommandStationProgrammingMessageAsync(message).ConfigureAwait(false);
+                break;
+
+            default:
+                break;
         }
     }
 
-    private async Task HandleCommandStationProgrammingOnMainMessageAsync(BiDiBInputMessage message)
+    private void HandleBoosterStateChange(BiDiBInputMessage message, BoosterState newState)
     {
-        var parameters = new List<byte>(message.MessageParameters.Take(5)) { 1 };
-        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_CS_POM_ACK,
-            message.SequenceNumber, parameters.ToArray()));
-
-        await Task.Delay(500).ConfigureAwait(false);
-        parameters = new List<byte>(message.MessageParameters.Take(2))
+        BoosterState = newState;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BOOST_STAT,
+            message.SequenceNumber, (byte)newState));
+        if (message.MessageParameters.Length > 0 && message.MessageParameters[0] == 0)
         {
-            message.MessageParameters[6],
-            message.MessageParameters[7],
-            Convert.ToByte(StaticRandom.Instance.Next(0, 255))
-        };
-        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(Address, BiDiBMessage.MSG_BM_CV,
-            message.SequenceNumber, parameters.ToArray()));
+            ForwardToChildren(message);
+        }
     }
 
     private async Task HandleCommandStationProgrammingMessageAsync(BiDiBInputMessage message)
@@ -173,7 +144,7 @@ public class GbmBoostNode : SimulationNode
     private void SendBoostDiagnostic()
     {
         var current = Convert.ToByte(StaticRandom.Instance.Next(0,
-            Features.FirstOrDefault(x => x.FeatureType == BiDiBFeature.FEATURE_BST_AMPERE)?.Value ?? 250));
+            Array.Find(Features, x => x.FeatureType == BiDiBFeature.FEATURE_BST_AMPERE)?.Value ?? 250));
         var voltage = Convert.ToByte(StaticRandom.Instance.Next(0, 253));
         var temp = Convert.ToByte(StaticRandom.Instance.Next(0, 127));
 

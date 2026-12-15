@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using org.bidib.Net.Core.Enumerations;
 using org.bidib.Net.Core.Models.BiDiB;
 
@@ -28,7 +29,7 @@ public class StepControl : SimulationNode
             {7, new Tuple<bool, uint>(false, 8000)},
             {8, new Tuple<bool, uint>(false, 9067)},
             {9, new Tuple<bool, uint>(true, 12000)},
-            {10, new Tuple<bool, uint>(false, 4294967295)}
+            {10, new Tuple<bool, uint>(false, 4_294_967_295)}
         };
 
         currentAngle = 0;
@@ -113,7 +114,7 @@ public class StepControl : SimulationNode
         }
 
         currentAngle = GetAngle(targetPosition);
-        CvValues[cvName] = currentPosition.ToString();
+        CvValues[cvName] = currentPosition.ToString(CultureInfo.InvariantCulture);
     }
 
     protected override void OnHandleVendorSet(string cvName, string cvValue)
@@ -122,9 +123,9 @@ public class StepControl : SimulationNode
 
         if (cvName == "STEPPOS")
         {
-            targetPosition = uint.Parse(cvValue);
+            targetPosition = uint.Parse(cvValue, CultureInfo.InvariantCulture);
             targetAngle = GetAngle(targetPosition);
-            cvValue = currentPosition.ToString();
+            cvValue = currentPosition.ToString(CultureInfo.InvariantCulture);
         }
 
         CvValues[cvName] = cvValue;
@@ -132,6 +133,9 @@ public class StepControl : SimulationNode
 
     protected override void OnAccessorySet(Accessory accessory, byte aspect, ICollection<byte> parameters)
     {
+        ArgumentNullException.ThrowIfNull(accessory);
+        ArgumentNullException.ThrowIfNull(parameters);
+
         base.OnAccessorySet(accessory, aspect, parameters);
 
         if (accessory.Number == 0)
@@ -148,6 +152,9 @@ public class StepControl : SimulationNode
 
     protected override void OnAccessoryGet(Accessory accessory, ICollection<byte> parameters)
     {
+        ArgumentNullException.ThrowIfNull(accessory);
+        ArgumentNullException.ThrowIfNull(parameters);
+
         base.OnAccessoryGet(accessory, parameters);
 
         if (accessory.Number != 0 || currentAngle == targetAngle) { return; }
@@ -188,14 +195,14 @@ public class StepControl : SimulationNode
 
         int index = 169;
 
-        foreach (KeyValuePair<byte, Tuple<bool, uint>> keyValuePair in turnouts)
+        foreach (var turnout in turnouts.Values)
         {
-            CvValues.Add(index.ToString(), keyValuePair.Value.Item1 ? "1" : "0");
+            CvValues.Add(index.ToString(CultureInfo.InvariantCulture), turnout.Item1 ? "1" : "0");
             index++;
-            byte[] valueBytes = BitConverter.GetBytes(keyValuePair.Value.Item2);
+            byte[] valueBytes = BitConverter.GetBytes(turnout.Item2);
             foreach (byte valueByte in valueBytes)
             {
-                CvValues.Add(index.ToString(), valueByte.ToString());
+                CvValues.Add(index.ToString(CultureInfo.InvariantCulture), valueByte.ToString(CultureInfo.InvariantCulture));
                 index++;
             }
         }

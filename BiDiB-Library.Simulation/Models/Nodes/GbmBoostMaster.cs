@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using org.bidib.Net.Core;
 using org.bidib.Net.Core.Enumerations;
@@ -31,33 +30,38 @@ public class GbmBoostMaster : GbmBoostNode
 
         foreach (var vehicle in vehicleDataConfig.Vehicles)
         {
-            if (vehicle == null || vehicle.Address == 0 || vehicle.ConfigurationVariables == null || vehicle.ConfigurationVariables.Length == 0)
+            ApplyVehicleCvs(vehicle);
+        }
+    }
+
+    private void ApplyVehicleCvs(VehicleDataDefinition vehicle)
+    {
+        if (vehicle == null || vehicle.Address == 0 || vehicle.ConfigurationVariables is not { Length: > 0 })
+        {
+            return;
+        }
+
+        if (!locoCvData.TryGetValue(vehicle.Address, out var cvList))
+        {
+            cvList = [];
+            locoCvData[vehicle.Address] = cvList;
+        }
+
+        foreach (var cv in vehicle.ConfigurationVariables)
+        {
+            if (cv == null || cv.Number <= 0)
             {
                 continue;
             }
 
-            if (!locoCvData.TryGetValue(vehicle.Address, out var cvList))
+            var existing = cvList.Find(x => x.Number == cv.Number);
+            if (existing != null)
             {
-                cvList = [];
-                locoCvData[vehicle.Address] = cvList;
+                existing.Value = cv.Value;
             }
-
-            foreach (var cv in vehicle.ConfigurationVariables)
+            else
             {
-                if (cv == null || cv.Number <= 0)
-                {
-                    continue;
-                }
-
-                var existing = cvList.FirstOrDefault(x => x.Number == cv.Number);
-                if (existing != null)
-                {
-                    existing.Value = cv.Value;
-                }
-                else
-                {
-                    cvList.Add(new VehicleCvData { Number = cv.Number, Value = cv.Value });
-                }
+                cvList.Add(new VehicleCvData { Number = cv.Number, Value = cv.Value });
             }
         }
     }
@@ -94,77 +98,78 @@ public class GbmBoostMaster : GbmBoostNode
         switch (message.MessageType)
         {
             case BiDiBMessage.MSG_CS_POM:
-            {
-                byte[] ackParameters = new byte[6];
-                Array.Copy(message.MessageParameters, 0, ackParameters, 0, 5);
-                ackParameters[5] = 1;
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_POM_ACK, message.SequenceNumber, ackParameters));
-
-                byte[] bmCvParameters = new byte[5];
-                ushort address = ByteUtils.GetDecoderAddress(message.MessageParameters[0], message.MessageParameters[1]);
-
-                if (address == 20)
-                {
-                    return; // simulate no response error
-                }
-
-                if (!locoCvData.ContainsKey(address))
-                {
-                    locoCvData.Add(address, []);
-                }
-
-                int cvNumber = BitConverter.ToInt16([message.MessageParameters[6], message.MessageParameters[7]], 0) + 1;
-                if (locoCvData[address].All(x => x.Number != cvNumber))
-                {
-                    locoCvData[address].Add(new VehicleCvData { Number = cvNumber, Value = Convert.ToByte(StaticRandom.Instance.Next(255)) });
-                }
-
-                var optCode = (CommandStationProgPoMOpCode)message.MessageParameters[5];
-                if (optCode == CommandStationProgPoMOpCode.BIDIB_CS_POM_WR_BYTE)
-                {
-                    byte value = message.MessageParameters[9];
-                    locoCvData[address].First(x => x.Number == cvNumber).Value = value;
-                }
-
-                Array.Copy(message.MessageParameters, 0, bmCvParameters, 0, 2);
-                Array.Copy(message.MessageParameters, 6, bmCvParameters, 2, 2);
-
-                if (cvNumber is > 90 and < 100)
-                {
-                    Task.Delay(50).Wait();
-                    bmCvParameters[4] = 0;
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 1], BiDiBMessage.MSG_BM_CV,
-                        message.SequenceNumber, bmCvParameters));
-                    Task.Delay(50).Wait();
-                    bmCvParameters[4] = 50;
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 2], BiDiBMessage.MSG_BM_CV,
-                        message.SequenceNumber, bmCvParameters));
-                    Task.Delay(50).Wait();
-                    bmCvParameters[4] = 0;
-                    AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 1], BiDiBMessage.MSG_BM_CV,
-                        message.SequenceNumber, bmCvParameters));
-                }
-
-                Task.Delay(50).Wait();
-                bmCvParameters[4] = locoCvData[address].First(x => x.Number == cvNumber).Value;
-                AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
-                //Task.Delay(50).Wait();
-                //bmCvParameters[4] += 1;
-                //addResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
-
+                _ = HandleCommandStationPomMessageAsync(message);
                 break;
-            }
             case BiDiBMessage.MSG_CS_DCCA:
-            {
                 HandleDccAMessage(message);
                 break;
-            }
             case BiDiBMessage.MSG_CS_DRIVE:
-            {
                 HandleCsDriveMessage(message);
                 break;
-            }
+            default:
+                break;
         }
+    }
+
+    private async Task HandleCommandStationPomMessageAsync(BiDiBInputMessage message)
+    {
+        var ackParameters = new byte[6];
+        Array.Copy(message.MessageParameters, 0, ackParameters, 0, 5);
+        ackParameters[5] = 1;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_CS_POM_ACK, message.SequenceNumber, ackParameters));
+
+        var address = ByteUtils.GetDecoderAddress(message.MessageParameters[0], message.MessageParameters[1]);
+        if (address == 20)
+        {
+            return; // simulate no response error
+        }
+
+        if (!locoCvData.TryGetValue(address, out var cvList))
+        {
+            cvList = [];
+            locoCvData.Add(address, cvList);
+        }
+
+        var cvNumber = BitConverter.ToInt16([message.MessageParameters[6], message.MessageParameters[7]], 0) + 1;
+        if (cvList.TrueForAll(x => x.Number != cvNumber))
+        {
+            cvList.Add(new VehicleCvData { Number = cvNumber, Value = Convert.ToByte(StaticRandom.Instance.Next(255)) });
+        }
+
+        var optCode = (CommandStationProgPoMOpCode)message.MessageParameters[5];
+        if (optCode == CommandStationProgPoMOpCode.BIDIB_CS_POM_WR_BYTE)
+        {
+            var value = message.MessageParameters[9];
+            cvList.Find(x => x.Number == cvNumber).Value = value;
+        }
+
+        var bmCvParameters = new byte[5];
+        Array.Copy(message.MessageParameters, 0, bmCvParameters, 0, 2);
+        Array.Copy(message.MessageParameters, 6, bmCvParameters, 2, 2);
+
+        if (cvNumber is > 90 and < 100)
+        {
+            await SendIntermediatePomResponsesAsync(message.SequenceNumber, bmCvParameters).ConfigureAwait(false);
+        }
+
+        await Task.Delay(50).ConfigureAwait(false);
+        bmCvParameters[4] = cvList.Find(x => x.Number == cvNumber).Value;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage(message.Address, BiDiBMessage.MSG_BM_CV, message.SequenceNumber, bmCvParameters));
+    }
+
+    private async Task SendIntermediatePomResponsesAsync(byte sequenceNumber, byte[] bmCvParameters)
+    {
+        await Task.Delay(50).ConfigureAwait(false);
+        bmCvParameters[4] = 0;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 1], BiDiBMessage.MSG_BM_CV, sequenceNumber, bmCvParameters));
+
+        await Task.Delay(50).ConfigureAwait(false);
+        bmCvParameters[4] = 50;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 2], BiDiBMessage.MSG_BM_CV, sequenceNumber, bmCvParameters));
+
+        await Task.Delay(50).ConfigureAwait(false);
+        bmCvParameters[4] = 0;
+        AddResponse.Invoke(BiDiBMessageGenerator.GenerateMessage([2, 1], BiDiBMessage.MSG_BM_CV, sequenceNumber, bmCvParameters));
     }
 
     private void HandleDccAMessage(BiDiBInputMessage message)
@@ -177,20 +182,16 @@ public class GbmBoostMaster : GbmBoostNode
             case DccaOptCode.LogonEnableAcc:
             case DccaOptCode.LogonEnableNow:
             case DccaOptCode.LogonEnableLoco:
-            {
                 HandleLogonEnable(message);
                 break;
-            }
             case DccaOptCode.LogonAssign:
-            {
                 HandleLogonAssign(message);
                 break;
-            }
             case DccaOptCode.Select:
-            {
                 HandleSelect(message);
                 break;
-            }
+            default:
+                break;
         }
     }
 
