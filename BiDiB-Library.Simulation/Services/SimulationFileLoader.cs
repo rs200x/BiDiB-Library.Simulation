@@ -148,7 +148,24 @@ public class SimulationFileLoader : ISimulationFileLoader
 
     private SimulationDefinition3 LoadDefinitionFromXmlV30(string simulationFilePath)
     {
-        var bidibSimulation = xmlService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
+        SimulationDefinition3 bidibSimulation;
+        if (ioService.FileExists(simulationFilePath))
+        {
+            try
+            {
+                bidibSimulation = SimulationXmlSerializer.Deserialize(simulationFilePath);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or XmlException or IOException)
+            {
+                logger.LogWarning(ex, "Simulation file '{Path}' (v3.0) could not be loaded!", simulationFilePath);
+                return null;
+            }
+        }
+        else
+        {
+            bidibSimulation = xmlService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
+        }
+
         if (bidibSimulation == null)
         {
             logger.LogWarning("Simulation file '{Path}' (v3.0) could not be loaded!", simulationFilePath);
@@ -163,15 +180,15 @@ public class SimulationFileLoader : ISimulationFileLoader
 
     private SimulationDefinition3 LoadDefinitionFromXmlLegacy(string simulationFilePath)
     {
-        var result = xmlService.ValidateFile(SimulationFilePath, Namespaces.SimulationNamespaceUrl, simulationSchemaFilePath);
+        var result = xmlService.ValidateFile(simulationFilePath, Namespaces.SimulationNamespaceUrl, simulationSchemaFilePath);
 
         if (result.Result != XmlValidationResult.Valid)
         {
-            logger.LogWarning("Simulation file '{SimulationFilePath}' is not valid -> {Result}!", SimulationFilePath, result.Result);
+            logger.LogWarning("Simulation file '{SimulationFilePath}' is not valid -> {Result}!", simulationFilePath, result.Result);
             return null;
         }
 
-        var simDef = xmlService.LoadFromFile<SimulationDefinition>(SimulationFilePath);
+        var simDef = xmlService.LoadFromFile<SimulationDefinition>(simulationFilePath);
         if (simDef == null)
         {
             logger.LogWarning("Simulation file '{SimulationFilePath}' could not be loaded!", simulationFilePath);

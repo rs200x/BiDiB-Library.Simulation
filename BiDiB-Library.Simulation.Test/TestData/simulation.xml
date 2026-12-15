@@ -7,14 +7,13 @@
 		</Features>
 		<subNodes>
 			<node xsi:type="HubType" uniqueId="45000D8D000AEB" className="org.bidib.jbidibc.simulation.nodes.DefaultNodeSimulator" address="2" autoAddFeature="true" userName="Test" softwareVersion="2.0.7" >
-			<CVs>
-                    <cv number="437" value="8"/>
-                    <cv number="440" value="9"/>
-
-                </CVs>
 				<Features>
                     <feature type="FEATURE_CTRL_PORT_FLAT_MODEL" value="40"/>
                 </Features>
+				<CVs>
+                    <cv number="437" value="8"/>
+                    <cv number="440" value="9"/>
+                </CVs>
 				<subNodes>
 					<node uniqueId="4000FFA1FFF001" className="org.bidib.jbidibc.simulation.nodes.DefaultNodeSimulator" address="4" userName="ChildNode" protocolVersion="0.7" >
 					 <Features>

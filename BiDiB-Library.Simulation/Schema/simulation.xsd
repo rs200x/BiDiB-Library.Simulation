@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+	xmlns="http://www.bidib.org/jbidibc/simulation/nodes" 
+	xmlns:bidibbase="http://www.bidib.org/schema/bidibbase/1.0"
+	targetNamespace="http://www.bidib.org/jbidibc/simulation/nodes" 
+	elementFormDefault="qualified" attributeFormDefault="unqualified"
+	version="2.0">
+	
+	<xsd:import namespace="http://www.bidib.org/schema/bidibbase/1.0" schemaLocation="BiDiB/bidib2Base.xsd"/> 
+	
+	<xsd:simpleType name="String50Type">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="1"/>
+			<xsd:maxLength value="50"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="StringEmptyOrMax50Type">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="0"/>
+			<xsd:maxLength value="50"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="String6Type">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="1"/>
+			<xsd:maxLength value="6"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="StringNotEmptyType">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="1"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	
+	<xsd:simpleType name="UniqueIdType">
+		<xsd:restriction base="xsd:hexBinary">
+			<xsd:minLength value="7"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="ProtocolVersionType">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="3"/>
+			<xsd:pattern value="[0-9]{1,3}\.[0-9]{1,3}"></xsd:pattern>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="SoftwareVersionType">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="5"/>
+			<xsd:pattern value="[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}"></xsd:pattern>
+		</xsd:restriction>
+	</xsd:simpleType>
+	
+	<xsd:simpleType name="PortMapType">
+		<xsd:restriction base="xsd:hexBinary">
+			<xsd:minLength value="2"/>
+			<xsd:maxLength value="2"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	
+	<xsd:simpleType name="ServoValueType">
+		<xsd:restriction base="xsd:int">
+			<xsd:minInclusive value="0"/>
+			<xsd:maxInclusive value="255"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	
+	<xsd:complexType name="FeatureType">
+		<xsd:attribute name="type" type="String50Type" />
+		<xsd:attribute name="value" type="xsd:int" />
+	</xsd:complexType>
+	
+	<xsd:complexType name="FeaturesType">
+		<xsd:sequence>
+			<xsd:element name="feature" type="FeatureType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="CvType">
+		<xsd:attribute name="number" type="String6Type" />
+		<xsd:attribute name="value" type="xsd:string" />
+		<xsd:attribute name="description" type="xsd:string" />
+	</xsd:complexType>
+	
+	<xsd:complexType name="CvsType">
+		<xsd:sequence>
+			<xsd:element name="cv" type="CvType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	
+	<xsd:complexType name="PortParamsType" abstract="true">
+		<xsd:attribute name="portId" type="xsd:int" use="required" />
+	</xsd:complexType>
+	<xsd:complexType name="BacklightPortParamsType">
+		<xsd:complexContent>
+			<xsd:extension base="PortParamsType">
+				<xsd:attribute name="dmxMapping" type="xsd:int" use="optional" default="0" />
+				<xsd:attribute name="dimSlopeUp" type="xsd:int" use="optional" default="1" />
+				<xsd:attribute name="dimSlopeDown" type="xsd:int" use="optional" default="1" />
+				<xsd:attribute name="value" type="xsd:int" use="optional" default="0" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LightPortParamsType">
+		<xsd:complexContent>
+			<xsd:extension base="PortParamsType">
+				<xsd:attribute name="intensityOff" type="xsd:int" use="optional" default="0" />
+				<xsd:attribute name="intensityOn" type="xsd:int" use="optional" default="0" />
+				<xsd:attribute name="rgbValue" type="xsd:string" use="optional" />
+				<xsd:attribute name="transitionTime" type="xsd:int" use="optional" />
+				<xsd:attribute name="dmxMapping" type="xsd:int" use="optional" default="0" />
+				<xsd:attribute name="dimSlopeUp" type="xsd:int" use="optional" default="1" />
+				<xsd:attribute name="dimSlopeDown" type="xsd:int" use="optional" default="1" />
+				<xsd:attribute name="value" type="xsd:int" use="optional" default="0" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="InputPortParamsType">
+		<xsd:complexContent>
+			<xsd:extension base="PortParamsType">
+				<xsd:attribute name="ticks" type="xsd:int" use="optional" default="15" />
+				<xsd:attribute name="value" type="xsd:int" use="optional" default="0" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ServoPortParamsType">
+		<xsd:complexContent>
+			<xsd:extension base="PortParamsType">
+				<xsd:attribute name="speed" type="xsd:int" use="optional" default="5" />
+				<xsd:attribute name="adjustLow" type="xsd:int" use="optional" default="0" />
+				<xsd:attribute name="adjustHigh" type="xsd:int" use="optional" default="250" />
+				<xsd:attribute name="value" type="ServoValueType" use="optional" default="50" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="SwitchPortParamsType">
+		<xsd:complexContent>
+			<xsd:extension base="PortParamsType">
+				<xsd:attribute name="ticks" type="xsd:int" use="optional" default="15" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="PortType" abstract="true">
+		<xsd:attribute name="count" type="xsd:int" use="required" />
+		<xsd:attribute name="offset" type="xsd:int" />
+	</xsd:complexType>
+	
+	<xsd:complexType name="BacklightPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+				<xsd:sequence>
+					<xsd:element name="port" type="BacklightPortParamsType" minOccurs="0" maxOccurs="unbounded" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LightPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+				<xsd:sequence>
+					<xsd:element name="port" type="LightPortParamsType" minOccurs="0" maxOccurs="unbounded" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="SwitchPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+				<xsd:sequence>
+					<xsd:element name="port" type="SwitchPortParamsType" minOccurs="0" maxOccurs="unbounded" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ServoPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+				<xsd:sequence>
+					<xsd:element name="port" type="ServoPortParamsType" minOccurs="0" maxOccurs="unbounded" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="SoundPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="MotorPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="InputPortType">
+		<xsd:complexContent>
+			<xsd:extension base="PortType">
+				<xsd:sequence>
+					<xsd:element name="port" type="InputPortParamsType" minOccurs="0" maxOccurs="unbounded" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	
+	
+	<xsd:complexType name="FlatBacklightPortType">
+		<xsd:complexContent>
+			<xsd:extension base="BacklightPortParamsType">
+				<xsd:attribute name="portTypeMap" type="PortMapType" use="optional" default="8040" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FlatLightPortType">
+		<xsd:complexContent>
+			<xsd:extension base="LightPortParamsType">
+				<xsd:attribute name="portTypeMap" type="PortMapType" use="optional" default="8002" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FlatInputPortType">
+		<xsd:complexContent>
+			<xsd:extension base="InputPortParamsType">
+				<xsd:attribute name="portTypeMap" type="PortMapType" use="optional" default="8002" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FlatServoPortType">
+		<xsd:complexContent>
+			<xsd:extension base="ServoPortParamsType">
+				<xsd:attribute name="portTypeMap" type="PortMapType" use="optional" default="0004" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FlatSwitchPortType">
+		<xsd:complexContent>
+			<xsd:extension base="SwitchPortParamsType">
+				<xsd:attribute name="portTypeMap" type="PortMapType" use="optional" default="8001" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	
+	<xsd:complexType name="FlatPortType">
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="BACKLIGHT" type="FlatBacklightPortType" minOccurs="0" maxOccurs="unbounded" />
+					<xsd:element name="LIGHT" type="FlatLightPortType" minOccurs="0" maxOccurs="unbounded" />
+					<xsd:element name="INPUT" type="FlatInputPortType" minOccurs="0" maxOccurs="unbounded" />
+					<xsd:element name="SERVO" type="FlatServoPortType" minOccurs="0" maxOccurs="unbounded" />
+					<xsd:element name="SWITCH" type="FlatSwitchPortType" minOccurs="0" maxOccurs="unbounded" />
+<!-- 					<xsd:element name="SOUND" type="SoundPortType" minOccurs="0" maxOccurs="unbounded" /> -->
+<!-- 					<xsd:element name="MOTOR" type="MotorPortType" minOccurs="0" maxOccurs="unbounded" /> -->
+				</xsd:choice>
+	</xsd:complexType>
+
+	<xsd:complexType name="DmxChannelParamsType">
+		<xsd:attribute name="channelId" type="xsd:int" use="required" />
+		<xsd:attribute name="initialState" type="xsd:int" use="required"/>
+	</xsd:complexType>
+
+	<xsd:complexType name="DmxChannelsType">
+		<xsd:sequence>
+			<xsd:element name="channel" type="DmxChannelParamsType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+		<xsd:attribute name="count" type="xsd:int" />
+	</xsd:complexType>
+
+	<xsd:complexType name="NodeType">
+		<xsd:sequence>
+			<xsd:choice >
+				<xsd:sequence>
+					<xsd:element name="BACKLIGHT" type="BacklightPortType" minOccurs="0" />
+					<xsd:element name="LPORT" type="LightPortType" minOccurs="0" />
+					<xsd:element name="SPORT" type="SwitchPortType" minOccurs="0" />
+					<xsd:element name="INPUT" type="InputPortType" minOccurs="0" />
+					<xsd:element name="SERVO" type="ServoPortType" minOccurs="0" />
+					<xsd:element name="SOUND" type="SoundPortType" minOccurs="0" />
+					<xsd:element name="MOTOR" type="MotorPortType" minOccurs="0" />
+				</xsd:sequence>
+				<xsd:element name="FLAT" type="FlatPortType" minOccurs="0" />
+			</xsd:choice>
+			<xsd:element name="DmxChannels" type="DmxChannelsType" minOccurs="0" />
+			<xsd:element name="Features" type="FeaturesType" minOccurs="0" />
+			<xsd:element name="CVs" type="CvsType" minOccurs="0" />
+		</xsd:sequence>
+		<xsd:attribute name="uniqueId" type="UniqueIdType" use="required" />
+		<xsd:attribute name="protocolVersion" type="ProtocolVersionType" default="0.5" />
+		<xsd:attribute name="className" type="StringNotEmptyType" use="required" />
+		<xsd:attribute name="address" type="StringNotEmptyType" use="required" />
+		<xsd:attribute name="autoAddFeature" type="xsd:boolean" />
+		<xsd:attribute name="productName" type="String50Type" />
+		<xsd:attribute name="userName" type="StringEmptyOrMax50Type" />
+		<xsd:attribute name="softwareVersion" type="SoftwareVersionType" default="0.0.1" />
+	</xsd:complexType>
+
+	<xsd:complexType name="SubNodesType">
+		<xsd:sequence>
+			<xsd:element name="node" type="NodeType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="MasterType">
+		<xsd:complexContent>
+			<xsd:extension base="NodeType">
+				<xsd:sequence>
+					<xsd:element name="subNodes" type="SubNodesType" minOccurs="0" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="HubType">
+		<xsd:complexContent>
+			<xsd:extension base="NodeType">
+				<xsd:sequence>
+					<xsd:element name="subNodes" type="SubNodesType" minOccurs="0" />
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	
+	<xsd:element name="simulation">
+		<xsd:annotation>
+			<xsd:documentation>Simulation configuration definition</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="master" type="MasterType"/>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+	
+</xsd:schema>

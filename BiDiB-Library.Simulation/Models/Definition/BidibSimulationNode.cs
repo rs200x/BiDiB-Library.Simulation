@@ -33,11 +33,20 @@ public class BidibSimulationNode : Core.Models.BiDiB.Node
     [XmlAttribute("protocol")]
     [JsonProperty(Order = 8)]
     public string Protocol { get; set; }
+
+    [XmlAttribute("vidPid")]
+    [JsonProperty(Order = 11)]
+    public string VidPid { get; set; }
     
-    [XmlArray("subNodes")]
+    [XmlArray("subNodes", Namespace = Namespaces.Simulation30NamespaceUrl)]
     [XmlArrayItem("bidibNode", IsNullable = false, Namespace = Namespaces.Simulation30NamespaceUrl)]
     [JsonProperty(Order = 40)]
     public BidibSimulationNode[] SubNodes { get; set; }
+
+    [XmlArray("relatedNodes", Namespace = Namespaces.Simulation30NamespaceUrl)]
+    [XmlArrayItem("uniqueId", DataType = "hexBinary", IsNullable = false, Namespace = Namespaces.Simulation30NamespaceUrl)]
+    [JsonProperty(Order = 41)]
+    public byte[][] RelatedNodes { get; set; }
 
     /// <summary>
     /// Optional per-port signal quality start values (portNumber -> quality 0..100)

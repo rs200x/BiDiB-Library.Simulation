@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using org.bidib.Net.Core;
 using org.bidib.Net.Core.Models.BiDiB;
 using org.bidib.Net.Simulation.Models.Definition;
 using DefinitionNode = org.bidib.Net.Simulation.Models.Definition.Node;
+using BiDiBPort = org.bidib.Net.Core.Models.BiDiB.Port;
 
 namespace org.bidib.Net.Simulation.Services;
 
@@ -42,17 +45,15 @@ internal static class BidibSimulationMapper
 
         if (src.Features is { Length: > 0 })
         {
-            node.Features = src.Features
-                .Select(f =>
-                {
-                    if (!Enum.TryParse(f.Type, out BiDiBFeature featureType))
-                    {
-                        return null;
-                    }
-                    return new Feature { FeatureId = (byte)featureType, Value = (byte)f.Value };
-                })
-                .Where(f => f != null)
-                .ToArray();
+            node.Features =
+            [
+                .. src.Features
+                    .Select(f =>
+                        !Enum.TryParse(f.Type, out BiDiBFeature featureType)
+                            ? null
+                            : new Feature { FeatureId = (byte)featureType, Value = (byte)f.Value })
+                    .Where(f => f != null)
+            ];
         }
 
         if (src.CVs is { Length: > 0 })
@@ -60,8 +61,15 @@ internal static class BidibSimulationMapper
             node.ConfigurationVariables = Array.ConvertAll(src.CVs, cv => new ConfigurationVariable
             {
                 Name = cv.Number,
-                Value = cv.Value
+                Value = cv.Value,
+                Description = cv.Description
             });
+        }
+
+        var ports = MapPorts(src);
+        if (ports.Count > 0)
+        {
+            node.Ports = [.. ports];
         }
 
         if (subNodes is { Length: > 0 })
@@ -71,9 +79,88 @@ internal static class BidibSimulationMapper
                 var childSubNodes = n is IHasSubNodes hasNodes ? hasNodes.Nodes : null;
                 return MapNode(n, childSubNodes);
             }).ToArray();
-
         }
 
         return node;
+    }
+
+    private static List<BiDiBPort> MapPorts(DefinitionNode src)
+    {
+        var ports = new List<BiDiBPort>();
+
+        AddBacklightPorts(src, ports);
+        AddLightPorts(src, ports);
+        AddSimplePorts(ports, src.SwitchPorts, i => new OutputSwitch { Number = i });
+        AddSimplePorts(ports, src.InputPorts, i => new InputKey { Number = i });
+        AddSimplePorts(ports, src.ServoPorts, i => new OutputServo { Number = i });
+        AddSimplePorts(ports, src.SoundPorts, i => new OutputSound { Number = i });
+        AddSimplePorts(ports, src.MotorPorts, i => new OutputMotor { Number = i });
+
+        return ports;
+    }
+
+    private static void AddLightPorts(DefinitionNode src, List<BiDiBPort> ports)
+    {
+        if (src.LightPorts is not { Count: > 0 } light)
+        {
+            return;
+        }
+
+        var overrides = light.Ports?.ToDictionary(p => p.PortId) ?? [];
+        for (var i = 0; i < light.Count; i++)
+        {
+            var port = new OutputLight { Number = i };
+            if (overrides.TryGetValue(i, out var p))
+            {
+                port.BrightnessOff = p.IntensityOff;
+                port.BrightnessOn = p.IntensityOn;
+                port.DimmingUpSpeed = p.DimSlopeUp;
+                port.DimmingDownSpeed = p.DimSlopeDown;
+                port.TransitionTime = p.TransitionTime;
+                if (!string.IsNullOrWhiteSpace(p.RgbValue)
+                    && int.TryParse(p.RgbValue, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
+                {
+                    port.Rgb = rgb;
+                }
+            }
+
+            ports.Add(port);
+        }
+    }
+
+    private static void AddBacklightPorts(DefinitionNode src, List<BiDiBPort> ports)
+    {
+        if (src.BacklightPorts is not { Count: > 0 } backlight)
+        {
+            return;
+        }
+
+        var overrides = backlight.Ports?.ToDictionary(p => p.PortId) ?? [];
+        for (var i = 0; i < backlight.Count; i++)
+        {
+            var port = new OutputBacklight { Number = i };
+            if (overrides.TryGetValue(i, out var p))
+            {
+                port.DmxChannel = p.DmxMapping;
+                port.DimmingUpSpeed = p.DimSlopeUp;
+                port.DimmingDownSpeed = p.DimSlopeDown;
+            }
+
+            ports.Add(port);
+        }
+    }
+
+    private static void AddSimplePorts(List<BiDiBPort> ports, Models.Definition.Port source,
+        Func<int, BiDiBPort> factory)
+    {
+        if (source is not { Count: > 0 })
+        {
+            return;
+        }
+
+        for (var i = 0; i < source.Count; i++)
+        {
+            ports.Add(factory(i));
+        }
     }
 }

@@ -1,135 +1,271 @@
-﻿using FluentAssertions;
+﻿using System.IO;
+using System.Linq;
+using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using org.bidib.Net.Core.Models.BiDiB;
 using org.bidib.Net.Core.Services;
 using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Simulation.Models.Definition;
+using org.bidib.Net.Simulation.Services;
 using org.bidib.Net.Testing;
 
 namespace org.bidib.Net.Simulation.Test.Models;
 
 [TestClass]
 [TestCategory(TestCategory.UnitTest)]
-[DeploymentItem(SimulationXmlFile, TestDataFolder)]
-[DeploymentItem(Simulation30XmlFile, TestDataFolder)]
-[DeploymentItem(Simulation30Flat3XmlFile, TestDataFolder)]
-[DeploymentItem(Simulation30Flat4XmlFile, TestDataFolder)]
-[DeploymentItem(Simulation30Flat5XmlFile, TestDataFolder)]
-[DeploymentItem(SimulationJsonFile, TestDataFolder)]
 public class SimulationDefinitionTests : TestClass
 {
     private const string TestDataFolder = "TestData/";
-    private const string SimulationXmlFile =  TestDataFolder + "simulation.xml";
-    private const string Simulation30XmlFile =  TestDataFolder + "simulation_3_0.xml";
-
-    private const string Simulation30Flat3XmlFile = TestDataFolder + "simv3-flat3.xml";
-    private const string Simulation30Flat4XmlFile = TestDataFolder + "simv3-flat4.xml";
-    private const string Simulation30Flat5XmlFile = TestDataFolder + "simv3-flat5.xml";
-
+    private const string SimulationXmlFile = TestDataFolder + "simulation.xml";
     private const string SimulationJsonFile = TestDataFolder + "simulation.json";
-    
-    [TestMethod]
-    public void SimulationDefinition_ShouldBeDeserializable_FromXml()
+    private const string Simulation30Flat3JsonFile = TestDataFolder + "simv3-flat3.json";
+    private const string Simulation30Flat4XmlFile = TestDataFolder + "simv3-flat4.xml";
+    private const string Simulation30Flat4JsonFile = TestDataFolder + "simv3-flat4.json";
+    private const string Simulation30Flat5XmlFile = TestDataFolder + "simv3-flat5.xml";
+    private const string Simulation30Lc2XmlFile = TestDataFolder + "sim-export-lc2-20261208.xml";
+
+    private static SimulationFileLoader CreateLoader()
     {
-        // Arrange
+        var ioService = new IoService(NullLogger<IoService>.Instance);
+        var xmlService = new XmlService(ioService, NullLoggerFactory.Instance);
+        var jsonService = new JsonService(NullLoggerFactory.Instance);
+        return new SimulationFileLoader(ioService, xmlService, jsonService, NullLogger<SimulationFileLoader>.Instance);
+    }
+
+    [TestMethod]
+    public void SimulationDefinition_ShouldBeDeserializable_FromLegacyXml()
+    {
         var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
 
-        // Act
         var definition = xmlService.LoadFromFile<SimulationDefinition>(SimulationXmlFile);
 
-        // Assert
-        Validate(definition);
-    }
-    
-    [TestMethod]
-    public void SimulationDefinition_ShouldBeDeserializable_From30Xml()
-    {
-        // Arrange
-        var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
-
-        // Act
-        var definition = xmlService.LoadFromFile<SimulationDefinition3>(Simulation30XmlFile);
-
-        // Assert
-        definition.Should().NotBeNull();
-
-        definition.BidibNode.Should().NotBeNull();
-        definition.BidibNode.SubNodes.Should().HaveCount(3);
-        
-        var jsonService = new JsonService(NullLoggerFactory.Instance);
-        var jsonFilePath = Simulation30XmlFile.Replace(".xml", ".json");
-        var result  = jsonService.SaveToFile(definition, jsonFilePath);
-        result.Should().BeTrue();
-        
-        var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
-        jsonDefinition.Should().NotBeNull();
-        jsonDefinition.Should().BeEquivalentTo(definition);
+        ValidateLegacyXml(definition);
     }
 
     [TestMethod]
-    public void SimulationDefinition_ShouldBeDeserializable_FromFlat3Xml()
+    public void SimulationDefinition_ShouldBeDeserializable_FromLegacyJson()
     {
-        // Arrange
-        var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
-
-        // Act
-        var definition = xmlService.LoadFromFile<SimulationDefinition3>(Simulation30Flat3XmlFile);
-
-        // Assert
-        definition.Should().NotBeNull();
-
-        definition.BidibNode.Should().NotBeNull();
-        definition.BidibNode.SubNodes.Should().HaveCount(3);
-
-        var jsonService = new JsonService(NullLoggerFactory.Instance);
-        var jsonFilePath = Simulation30Flat3XmlFile.Replace(".xml", ".json");
-        var result = jsonService.SaveToFile(definition, jsonFilePath);
-        result.Should().BeTrue();
-
-        var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
-        jsonDefinition.Should().NotBeNull();
-        jsonDefinition.Should().BeEquivalentTo(definition);
-    }
-
-    [TestMethod]
-    public void SimulationDefinition_ShouldBeDeserializable_FromFlat5Xml()
-    {
-        // Arrange
-        var xmlService = new XmlService(Mock.Of<IIoService>(), NullLoggerFactory.Instance);
-
-        // Act
-        var definition = xmlService.LoadFromFile<SimulationDefinition3>(Simulation30Flat5XmlFile);
-
-        // Assert
-        definition.Should().NotBeNull();
-
-        definition.BidibNode.Should().NotBeNull();
-        definition.BidibNode.SubNodes.Should().HaveCount(4);
-
-        var jsonService = new JsonService(NullLoggerFactory.Instance);
-        var jsonFilePath = Simulation30Flat5XmlFile.Replace(".xml", ".json");
-        var result = jsonService.SaveToFile(definition, jsonFilePath);
-        result.Should().BeTrue();
-
-        var jsonDefinition = jsonService.LoadFromFile<SimulationDefinition3>(jsonFilePath);
-        jsonDefinition.Should().NotBeNull();
-        jsonDefinition.Should().BeEquivalentTo(definition);
-    }
-
-    [TestMethod]
-    public void SimulationDefinition_ShouldBeDeserializable_FromJson()
-    {
-        // Arrange
         var jsonService = new JsonService(NullLoggerFactory.Instance);
 
-        // Act
         var definition = jsonService.LoadFromFile<SimulationDefinition>(SimulationJsonFile);
 
-        // Assert
-        Validate(definition);
+        definition.Should().NotBeNull();
+        definition.Master.Address.Should().Be("0");
+        definition.Master.UniqueIdString.Should().Be("D2000D680064EA");
+        definition.Master.UserName.Should().Be("Master");
+        definition.Master.Features.Should().HaveCount(1);
+        definition.Master.Nodes.Should().HaveCount(2);
+
+        var hub = definition.Master.Nodes[0].Should().BeOfType<Hub>().Subject;
+        hub.Address.Should().Be("2");
+        hub.AutoAddFeature.Should().BeTrue();
+        hub.CVs.Should().HaveCount(2);
+        hub.Features.Should().HaveCount(1);
+
+        var multi = definition.Master.Nodes[1];
+        multi.Address.Should().Be("4");
+        multi.UniqueIdString.Should().Be("05000D82001239");
+        multi.BacklightPorts.Count.Should().Be(6);
+        multi.LightPorts.Count.Should().Be(4);
+        multi.SwitchPorts.Count.Should().Be(3);
+        multi.InputPorts.Count.Should().Be(4);
+        multi.ServoPorts.Count.Should().Be(5);
+        multi.SoundPorts.Count.Should().Be(6);
+        multi.MotorPorts.Count.Should().Be(7);
+        multi.DmxChannels.Count.Should().Be(8);
     }
 
-    private static void Validate(SimulationDefinition definition)
+    [TestMethod]
+    public void SimulationFileLoader_ShouldLoadLegacyXmlIntoV3Model_AndRoundTrip()
+    {
+        var loader = CreateLoader();
+
+        var definition = loader.Load(SimulationXmlFile);
+
+        definition.Should().NotBeNull();
+        definition.Should().NotBeSameAs(SimulationDefinition3.Sample);
+        definition.BidibNode.Address.Should().Be("0");
+        definition.BidibNode.UserName.Should().Be("Master");
+        definition.BidibNode.Protocol.Should().Be("0.7");
+        definition.BidibNode.FirmwareRelease.Should().Be("2.07.00");
+        definition.BidibNode.Features.Should().HaveCount(2);
+        definition.BidibNode.SubNodes.Should().HaveCount(2);
+
+        var hub = definition.BidibNode.SubNodes[0];
+        hub.Address.Should().Be("2");
+        hub.AutoAddFeature.Should().BeTrue();
+        hub.ConfigurationVariables.Should().HaveCount(2);
+        hub.Features.Should().HaveCount(1);
+        hub.SubNodes.Should().HaveCount(1);
+        hub.SubNodes[0].UserName.Should().Be("ChildNode");
+        hub.SubNodes[0].Features.Should().HaveCount(2);
+
+        var multi = definition.BidibNode.SubNodes[1];
+        multi.Address.Should().Be("4");
+        multi.ProductName.Should().Be("MultiDecoder");
+        multi.Ports.Should().HaveCount(6 + 4 + 3 + 4 + 5 + 6 + 7);
+        multi.Ports.OfType<OutputBacklight>().Should().HaveCount(6);
+        multi.Ports.OfType<OutputBacklight>().First(p => p.Number == 1).DmxChannel.Should().Be(2);
+        multi.Ports.OfType<OutputLight>().Should().HaveCount(4);
+        multi.Ports.OfType<OutputLight>().First(p => p.Number == 2).Rgb.Should().Be(0xFF0000);
+        multi.Ports.OfType<OutputLight>().First(p => p.Number == 3).TransitionTime.Should().Be(30);
+
+        AssertRoundTripXmlAndJson(definition);
+    }
+
+    [TestMethod]
+    public void SimulationFileLoader_ShouldLoadLegacyJsonIntoV3Model_AndRoundTrip()
+    {
+        var loader = CreateLoader();
+
+        var definition = loader.Load(SimulationJsonFile);
+
+        definition.Should().NotBeNull();
+        definition.Should().NotBeSameAs(SimulationDefinition3.Sample);
+        definition.BidibNode.Address.Should().Be("0");
+        definition.BidibNode.UserName.Should().Be("Master");
+        definition.BidibNode.Features.Should().HaveCount(1);
+        definition.BidibNode.SubNodes.Should().HaveCount(2);
+        definition.BidibNode.SubNodes[0].ConfigurationVariables.Should().HaveCount(2);
+        definition.BidibNode.SubNodes[1].Ports.Should().HaveCount(6 + 4 + 3 + 4 + 5 + 6 + 7);
+
+        AssertRoundTripXmlAndJson(definition);
+    }
+
+    [TestMethod]
+    public void SimulationFileLoader_ShouldLoadFlat3Json_AndRoundTrip()
+    {
+        var loader = CreateLoader();
+
+        var definition = loader.Load(Simulation30Flat3JsonFile);
+
+        definition.Should().NotBeNull();
+        definition.Should().NotBeSameAs(SimulationDefinition3.Sample);
+        definition.BidibNode.Address.Should().Be("2");
+        definition.BidibNode.UserName.Should().Be("OC_03_BTW 7500B4EB");
+        definition.BidibNode.Ports.Should().NotBeEmpty();
+
+        AssertRoundTripXmlAndJson(definition);
+    }
+
+    [TestMethod]
+    public void SimulationFileLoader_ShouldLoadFlat4XmlAndJsonEquivalently_AndRoundTrip()
+    {
+        var loader = CreateLoader();
+
+        var xmlDefinition = loader.Load(Simulation30Flat4XmlFile);
+        var jsonDefinition = loader.Load(Simulation30Flat4JsonFile);
+
+        xmlDefinition.Should().NotBeNull();
+        jsonDefinition.Should().NotBeNull();
+        xmlDefinition.BidibNode.SubNodes.Should().HaveCount(4);
+
+        // Verify BiDiB 2.1 macros, macroParameters, macroPoints, accessories, flags, feedbackPorts, ports all loaded from XML
+        var neoNode = xmlDefinition.BidibNode.SubNodes[3];
+        neoNode.Flags.Should().HaveCount(2);
+        neoNode.FeedbackPorts.Should().HaveCount(8);
+        neoNode.Accessories.Should().NotBeEmpty();
+        neoNode.Macros.Should().NotBeEmpty();
+        neoNode.Macros[0].MacroParameters.Should().HaveCount(3);
+        neoNode.Macros[0].MacroPoints.Should().HaveCount(6);
+
+        xmlDefinition.Should().BeEquivalentTo(jsonDefinition);
+
+        AssertRoundTripXmlAndJson(xmlDefinition);
+        AssertRoundTripXmlAndJson(jsonDefinition);
+    }
+
+    [TestMethod]
+    public void SimulationFileLoader_ShouldLoadFlat5Xml_AndRoundTrip()
+    {
+        var loader = CreateLoader();
+
+        var definition = loader.Load(Simulation30Flat5XmlFile);
+
+        definition.Should().NotBeNull();
+        definition.BidibNode.SubNodes.Should().HaveCount(4);
+
+        var neoNode = definition.BidibNode.SubNodes[1];
+        neoNode.Macros.Should().NotBeEmpty();
+        neoNode.Macros[0].MacroParameters.Should().HaveCount(3);
+        neoNode.Macros[0].MacroPoints.Should().HaveCount(6);
+
+        AssertRoundTripXmlAndJson(definition);
+    }
+
+    [TestMethod]
+    public void SimulationFileLoader_ShouldLoadLc2ExportXml_AndRoundTrip()
+    {
+        var loader = CreateLoader();
+
+        var definition = loader.Load(Simulation30Lc2XmlFile);
+
+        definition.Should().NotBeNull();
+        definition.BidibNode.Address.Should().Be("0");
+        definition.BidibNode.SubNodes.Should().HaveCount(1);
+
+        var lc2 = definition.BidibNode.SubNodes[0];
+        lc2.ProductName.Should().Be("Lightcontrol_2");
+        lc2.Ports.Should().NotBeEmpty();
+        lc2.Macros.Should().NotBeEmpty();
+        lc2.Macros[0].MacroParameters.Should().HaveCount(3);
+        lc2.Accessories.Should().NotBeEmpty();
+
+        AssertRoundTripXmlAndJson(definition);
+    }
+
+    [TestMethod]
+    public void SimulationDefinition3_ShouldRoundTripRelatedNodesAndVidPid_BetweenXmlAndJson()
+    {
+        var definition = new SimulationDefinition3
+        {
+            BidibNode = new BidibSimulationNode
+            {
+                Address = "0",
+                UniqueId = 0x05340d680064ea,
+                Protocol = "0.8",
+                FirmwareRelease = "3.14.23",
+                VidPid = "V 0D P 0084",
+                RelatedNodes =
+                [
+                    [0x05, 0x34, 0x0D, 0x68, 0x00, 0x64, 0xEB],
+                    [0x40, 0x00, 0xFF, 0xA1, 0xFF, 0xF0, 0x01]
+                ]
+            }
+        };
+
+        AssertRoundTripXmlAndJson(definition);
+    }
+
+    private static void AssertRoundTripXmlAndJson(SimulationDefinition3 original)
+    {
+        var jsonService = new JsonService(NullLoggerFactory.Instance);
+        var tempJson = Path.Combine(Path.GetTempPath(), $"sim-rt-{Guid.NewGuid():N}.json");
+        var tempXml = Path.Combine(Path.GetTempPath(), $"sim-rt-{Guid.NewGuid():N}.xml");
+
+        try
+        {
+            // Model -> JSON -> Model
+            jsonService.SaveToFile(original, tempJson).Should().BeTrue();
+            var fromJson = jsonService.LoadFromFile<SimulationDefinition3>(tempJson);
+            fromJson.Should().NotBeNull();
+            fromJson.Should().BeEquivalentTo(original);
+
+            // JSON-loaded Model -> XML -> Model
+            SimulationXmlSerializer.Serialize(fromJson, tempXml);
+            var fromXml = SimulationXmlSerializer.Deserialize(tempXml);
+            fromXml.Should().NotBeNull();
+            fromXml.Should().BeEquivalentTo(original);
+        }
+        finally
+        {
+            if (File.Exists(tempJson)) { File.Delete(tempJson); }
+            if (File.Exists(tempXml)) { File.Delete(tempXml); }
+        }
+    }
+
+    private static void ValidateLegacyXml(SimulationDefinition definition)
     {
         Assert.IsNotNull(definition);
 

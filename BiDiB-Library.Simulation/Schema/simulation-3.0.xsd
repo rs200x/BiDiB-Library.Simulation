@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+	xmlns="http://www.bidib.org/jbidibc/simulation/nodes/3.0" 
+	xmlns:bidib21="http://www.bidib.org/schema/bidib/2.1"
+	targetNamespace="http://www.bidib.org/jbidibc/simulation/nodes/3.0" 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	elementFormDefault="qualified" attributeFormDefault="unqualified"
+	version="3.0">
+	
+	<xsd:import namespace="http://www.bidib.org/schema/bidib/2.1" schemaLocation="http://www.bidib.org/schema/bidib/2.1/xsd/bidib-2.1.xsd"/> 
+	
+	<xsd:simpleType name="StringNotEmptyType">
+		<xsd:restriction base="xsd:string">
+			<xsd:minLength value="1"/>
+		</xsd:restriction>
+	</xsd:simpleType>	
+
+	<xsd:simpleType name="UniqueIdType">
+		<xsd:restriction base="xsd:hexBinary">
+			<xsd:minLength value="7"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	
+	<xsd:complexType name="RelatedNodesType">
+		<xsd:sequence>
+			<xsd:element name="uniqueId" type="UniqueIdType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="SimulationBidibNodeType">
+		<xsd:complexContent>
+			<xsd:extension base="bidib21:Node">
+				<xsd:sequence>
+					<xsd:element name="subNodes" type="SimulationBidibSubNodesType" minOccurs="0" />
+					<xsd:element name="relatedNodes" type="RelatedNodesType" minOccurs="0" />
+				</xsd:sequence>
+				<xsd:attribute name="address" type="StringNotEmptyType" use="required" />
+				<xsd:attribute name="className" type="StringNotEmptyType" />
+				<xsd:attribute name="autoAddFeature" type="xsd:boolean" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="SimulationBidibSubNodesType">
+		<xsd:sequence>
+			<xsd:element name="bidibNode" type="SimulationBidibNodeType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="BidibSimulationType">
+		<xsd:sequence>
+			<xsd:element name="bidibNode" type="SimulationBidibNodeType" minOccurs="0" maxOccurs="1" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:element name="bidibSimulation" type="BidibSimulationType">
+		<xsd:annotation>
+			<xsd:documentation>Simulation configuration definition based on bidib2 nodes</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	
+</xsd:schema>

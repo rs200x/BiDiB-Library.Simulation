@@ -5,12 +5,24 @@
         "className": "org.bidib.wizard.simulation.GBMboostMasterSimulator",
         "protocolVersion": "0.7",
         "softwareVersion": "2.07.00",
+        "features": [
+            {
+                "type": "FEATURE_CTRL_PORT_FLAT_MODEL",
+                "value": "40"
+            }
+        ],
         "subNodes": [
             {
 				"$type": "HubType",
                 "address": "2",
                 "autoAddFeature": "true",
                 "className": "org.bidib.jbidibc.simulation.nodes.DefaultNodeSimulator",
+                "features": [
+                    {
+                        "type": "FEATURE_CTRL_PORT_FLAT_MODEL",
+                        "value": "40"
+                    }
+                ],
                 "cvs": [
                     {
                         "number": "437",
@@ -21,32 +33,9 @@
                         "value": "9"
                     }
                 ],
-                "features": [
-                    {
-                        "type": "FEATURE_CTRL_PORT_FLAT_MODEL",
-                        "value": "40"
-                    }
-                ],
                 "productName": "OneControl Simulator Flat(40)",
                 "protocolVersion": "0.6",
                 "softwareVersion": "2.0.7",
-                "subNodes": [
-                    {
-                        "address": "4",
-                        "features": [
-                            {
-                                "type": "FEATURE_CTRL_MAC_START_MAN",
-                                "value": "10"
-                            },
-                            {
-                                "type": "FEATURE_CTRL_MAC_START_DCC",
-                                "value": "20"
-                            }
-                        ],
-                        "uniqueId": "4000FFA1FFF001",
-                        "userName": "ChildNode"
-                    }
-                ],
                 "uniqueId": "45000D8D000AEB",
                 "userName": "Test"
             },
@@ -70,7 +59,7 @@
                         }
                     ]
                 },
-                "dmxChannels": {
+               "dmxChannels": {
                     "channels": [
                         {
                             "channelId": "1",
@@ -120,10 +109,12 @@
                 },
                 "switchPorts": {
                     "count": 3
-                }
+                },
+                "uniqueId": "05000D82001239",
+                "userName": "Test"
             }
         ],
-        "uniqueId": "DA000D6800FFFF",
+        "uniqueId": "D2000D680064EA",
         "userName": "Master"
     }
 }

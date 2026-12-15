@@ -17,4 +17,8 @@ public class Cv
     [XmlAttribute("value")]
     [DataMember(Name = "value")]
     public string Value { get; set; }
+
+    [XmlAttribute("description")]
+    [DataMember(Name = "description")]
+    public string Description { get; set; }
 }
