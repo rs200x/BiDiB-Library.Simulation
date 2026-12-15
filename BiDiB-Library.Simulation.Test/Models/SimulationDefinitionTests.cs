@@ -3,7 +3,9 @@ using System.Linq;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using org.bidib.Net.Core.Models;
 using org.bidib.Net.Core.Models.BiDiB;
+using org.bidib.Net.Core.Models.Xml;
 using org.bidib.Net.Core.Services;
 using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Simulation.Models.Definition;
@@ -161,7 +163,12 @@ public class SimulationDefinitionTests : TestClass
         jsonDefinition.Should().NotBeNull();
         xmlDefinition.BidibNode.SubNodes.Should().HaveCount(4);
 
-        // Verify BiDiB 2.1 macros, macroParameters, macroPoints, accessories, flags, feedbackPorts, ports all loaded from XML
+        // Verify BiDiB 2.1 macros, macroParameters, macroPoints, accessories, flags, feedbackPorts, ports & configX all loaded from XML
+        var oneControl = xmlDefinition.BidibNode.SubNodes[1];
+        oneControl.Ports[0].ConfigX.Should().HaveCount(4);
+        oneControl.Ports[0].ConfigX.OfType<ConfigX8>().Should().HaveCount(3);
+        oneControl.Ports[0].ConfigX.OfType<ConfigX24>().Should().ContainSingle(c => c.ConfigXCodeId == 129 && c.Value == 1026);
+
         var neoNode = xmlDefinition.BidibNode.SubNodes[3];
         neoNode.Flags.Should().HaveCount(2);
         neoNode.FeedbackPorts.Should().HaveCount(8);
@@ -169,6 +176,7 @@ public class SimulationDefinitionTests : TestClass
         neoNode.Macros.Should().NotBeEmpty();
         neoNode.Macros[0].MacroParameters.Should().HaveCount(3);
         neoNode.Macros[0].MacroPoints.Should().HaveCount(6);
+        neoNode.Features[0].Name.Should().Be("FEATURE_BM_SIZE");
 
         xmlDefinition.Should().BeEquivalentTo(jsonDefinition);
 
@@ -208,6 +216,7 @@ public class SimulationDefinitionTests : TestClass
         var lc2 = definition.BidibNode.SubNodes[0];
         lc2.ProductName.Should().Be("Lightcontrol_2");
         lc2.Ports.Should().NotBeEmpty();
+        lc2.Ports.OfType<OutputLight>().First().ConfigX.OfType<ConfigX16>().Should().HaveCount(2);
         lc2.Macros.Should().NotBeEmpty();
         lc2.Macros[0].MacroParameters.Should().HaveCount(3);
         lc2.Accessories.Should().NotBeEmpty();
@@ -216,7 +225,7 @@ public class SimulationDefinitionTests : TestClass
     }
 
     [TestMethod]
-    public void SimulationDefinition3_ShouldRoundTripRelatedNodesAndVidPid_BetweenXmlAndJson()
+    public void SimulationDefinition3_ShouldRoundTripAllBidib21AndSim30Fields_BetweenXmlAndJson()
     {
         var definition = new SimulationDefinition3
         {
@@ -231,6 +240,49 @@ public class SimulationDefinitionTests : TestClass
                 [
                     [0x05, 0x34, 0x0D, 0x68, 0x00, 0x64, 0xEB],
                     [0x40, 0x00, 0xFF, 0xA1, 0xFF, 0xF0, 0x01]
+                ],
+                ConfigurationVariables =
+                [
+                    new ConfigurationVariable { Name = "1", Value = "2", DefaultValue = "0", Description = "Mode", Timeout = true }
+                ],
+                Ports =
+                [
+                    new OutputLight
+                    {
+                        Number = 0,
+                        OutputMap = 3,
+                        ConfigX =
+                        [
+                            new ConfigX8 { ConfigXCodeId = 1, Name = "BIDIB_PCFG_LEVEL_PORT_ON", Value = 255 },
+                            new ConfigX16 { ConfigXCodeId = 67, Name = "BIDIB_PCFG_DIMM_UP_8_8", Value = 2176 },
+                            new ConfigX24 { ConfigXCodeId = 129, Name = "BIDIB_PCFG_RECONFIG", Value = 513 }
+                        ]
+                    },
+                    new OutputServo { Number = 1, CurveFormUp = 1, CurveFormDown = 2, ServoExtra = 3 },
+                    new OutputSound { Number = 2, PulseTime = 50 },
+                    new OutputSwitch { Number = 3, IoBehaviour = IoBehaviour.OutputLowActive, LoadType = LoadType.MagCoilWithLimitstop },
+                    new InputKey { Number = 4, IoInputBehaviour = IoInputBehaviour.ActiveHighPulldown }
+                ],
+                Macros =
+                [
+                    new Macro
+                    {
+                        Number = 0,
+                        MacroParameters =
+                        [
+                            new MacroParameterClockStart { IsEnabled = true, Weekday = "EveryDay", PeriodicalRepetition = "EveryHour" }
+                        ],
+                        MacroPoints =
+                        [
+                            new MacroPointOutputMotor { Delay = 1, OutputNumber = 0, Direction = DirectionType.Forward },
+                            new MacroPointServoMoveQuery { OutputNumber = 1 },
+                            new MacroPointOutputSwitchPair { Delay = 0, OutputNumber = 2, Function = FunctionOutputSwitch.On }
+                        ]
+                    }
+                ],
+                Accessories =
+                [
+                    new Accessory { Number = 0, Name = "Acc0", MacroMapped = true }
                 ]
             }
         };
@@ -240,6 +292,8 @@ public class SimulationDefinitionTests : TestClass
 
     private static void AssertRoundTripXmlAndJson(SimulationDefinition3 original)
     {
+        var ioService = new IoService(NullLogger<IoService>.Instance);
+        var xmlService = new XmlService(ioService, NullLoggerFactory.Instance);
         var jsonService = new JsonService(NullLoggerFactory.Instance);
         var tempJson = Path.Combine(Path.GetTempPath(), $"sim-rt-{Guid.NewGuid():N}.json");
         var tempXml = Path.Combine(Path.GetTempPath(), $"sim-rt-{Guid.NewGuid():N}.xml");
@@ -253,8 +307,12 @@ public class SimulationDefinitionTests : TestClass
             fromJson.Should().BeEquivalentTo(original);
 
             // JSON-loaded Model -> XML -> Model
-            SimulationXmlSerializer.Serialize(fromJson, tempXml);
-            var fromXml = SimulationXmlSerializer.Deserialize(tempXml);
+            xmlService.SaveToFile(fromJson, tempXml,
+            [
+                new XmlNamespace(string.Empty, Namespaces.Simulation30NamespaceUrl, "simulation-3.0.xsd"),
+                new XmlNamespace("b21", Namespaces.BiDiB21NamespaceUrl, "bidib-2.1.xsd")
+            ]).Should().BeTrue();
+            var fromXml = xmlService.LoadFromFile<SimulationDefinition3>(tempXml);
             fromXml.Should().NotBeNull();
             fromXml.Should().BeEquivalentTo(original);
         }

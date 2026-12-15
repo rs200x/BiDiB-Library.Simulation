@@ -148,24 +148,7 @@ public class SimulationFileLoader : ISimulationFileLoader
 
     private SimulationDefinition3 LoadDefinitionFromXmlV30(string simulationFilePath)
     {
-        SimulationDefinition3 bidibSimulation;
-        if (ioService.FileExists(simulationFilePath))
-        {
-            try
-            {
-                bidibSimulation = SimulationXmlSerializer.Deserialize(simulationFilePath);
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or XmlException or IOException)
-            {
-                logger.LogWarning(ex, "Simulation file '{Path}' (v3.0) could not be loaded!", simulationFilePath);
-                return null;
-            }
-        }
-        else
-        {
-            bidibSimulation = xmlService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
-        }
-
+        var bidibSimulation = xmlService.LoadFromFile<SimulationDefinition3>(simulationFilePath);
         if (bidibSimulation == null)
         {
             logger.LogWarning("Simulation file '{Path}' (v3.0) could not be loaded!", simulationFilePath);

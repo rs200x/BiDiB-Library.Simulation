@@ -1,0 +1,925 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns="http://www.bidib.org/schema/bidib/2.1" targetNamespace="http://www.bidib.org/schema/bidib/2.1"
+	elementFormDefault="qualified" attributeFormDefault="unqualified"
+	version="2.1">
+	
+	<!-- type definition -->
+	<xsd:simpleType name="UnsignedByte">
+		<xsd:restriction base="xsd:int">
+			<xsd:minInclusive value="0" />
+			<xsd:maxInclusive value="255" />
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="Int16">
+		<xsd:restriction base="xsd:int">
+			<xsd:minInclusive value="0" />
+			<xsd:maxInclusive value="65535" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="Int24">
+		<xsd:restriction base="xsd:int">
+			<xsd:minInclusive value="0" />
+			<xsd:maxInclusive value="16777215" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="UniqueIdType">
+		<xsd:restriction base="xsd:long">
+			<xsd:minInclusive value="0" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="VersionType">
+		<xsd:restriction base="xsd:string">
+			<xsd:pattern value="[0-9]+\.[0-9]+" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="VidPidType">
+		<xsd:restriction base="xsd:string">
+			<xsd:pattern value="V\s[0-9A-F]+\sP\s[0-9A-F]+" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- BiDiB Root Element -->
+	<xsd:element name="BiDiB" type="BiDiB" />
+
+	<!-- BiDiB Element -->
+	<xsd:complexType name="BiDiB">
+		<xsd:choice>
+			<xsd:element ref="protocol" />
+			<xsd:element ref="nodes" />
+			<xsd:element ref="macros" />
+			<xsd:element ref="accessories" />
+		</xsd:choice>
+		<xsd:attribute name="schemaVersion" type="VersionType" use="required" />
+		<!-- the export timestamp when the export was performed -->
+		<xsd:attribute name="exportTimestamp" type="xsd:dateTime" use="optional" />
+	</xsd:complexType>
+
+	<!-- Protocol Element -->
+	<xsd:complexType name="Protocol">
+		<xsd:sequence>
+			<xsd:element ref="messageTypes" />
+			<xsd:element ref="localLinks" minOccurs="0" />
+			<xsd:element ref="featureCodes" />
+		</xsd:sequence>
+		<xsd:attribute name="version" type="VersionType" use="required" />
+	</xsd:complexType>
+	<xsd:element name="protocol" type="Protocol" />
+	
+
+	<!-- MessageTypes Collection -->
+	<xsd:complexType name="MessageTypes">
+		<xsd:sequence>
+			<xsd:element ref="messageType" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="messageTypes" type="MessageTypes" />
+
+	<!-- MessageType Element -->
+	<xsd:complexType name="MessageType">
+		<xsd:sequence>
+			<xsd:element ref="documentation" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+		<xsd:attribute name="id" type="UnsignedByte" use="required" />
+		<xsd:attribute name="direction" type="MessageDirection"
+			use="required" />
+		<xsd:attribute name="category" type="xsd:string" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="required" />
+		<xsd:attribute name="answerSize" type="UnsignedByte"
+			use="optional" />
+	</xsd:complexType>
+	<xsd:element name="messageType" type="MessageType" />
+	
+	<!-- Message Direction -->
+	<xsd:simpleType name="MessageDirection">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Up" />
+			<xsd:enumeration value="Down" />
+			<xsd:enumeration value="Both" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- LocalLinks Collection -->
+	<xsd:complexType name="LocalLinks">
+		<xsd:sequence>
+			<xsd:element ref="localLink" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="localLinks" type="LocalLinks" />
+
+	<!-- LocalLink Element -->
+	<xsd:complexType name="LocalLink">
+		<xsd:sequence>
+			<xsd:element ref="documentation" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+		<xsd:attribute name="id" type="UnsignedByte" use="required" />
+		<xsd:attribute name="direction" type="MessageDirection"
+			use="required" />
+		<xsd:attribute name="category" type="xsd:string" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="required" />
+		<xsd:attribute name="answerSize" type="UnsignedByte"
+			use="optional" />
+	</xsd:complexType>
+	<xsd:element name="localLink" type="LocalLink" />
+
+
+	<!-- FeatureCodes Collection -->
+	<xsd:complexType name="FeatureCodes">
+		<xsd:sequence>
+			<xsd:element ref="featureCode" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="featureCodes" type="FeatureCodes" />
+
+	<!-- FeatureCode Element -->
+	<xsd:complexType name="FeatureCode">
+		<xsd:sequence>
+			<xsd:element ref="documentation" minOccurs="1" maxOccurs="unbounded" />
+		</xsd:sequence>
+		<xsd:attribute name="id" type="UnsignedByte" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="required" />
+		<xsd:attribute name="unit" type="xsd:string" use="optional" />
+	</xsd:complexType>
+	<xsd:element name="featureCode" type="FeatureCode" />
+
+	<!-- ConfigX Element -->
+	<xsd:complexType name="ConfigX" abstract="true">
+		<xsd:sequence>
+			<xsd:element ref="documentation" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+		<xsd:attribute name="configXCodeId" type="UnsignedByte" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="optional" />
+	</xsd:complexType>
+
+	<!-- ConfigX8 Element -->
+	<xsd:complexType name="ConfigX8">
+		<xsd:complexContent>
+			<xsd:extension base="ConfigX">
+				<xsd:attribute name="value" type="UnsignedByte" use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:element name="configX8" type="ConfigX8" />
+
+	<!-- ConfigX16 Element -->
+	<xsd:complexType name="ConfigX16">
+		<xsd:complexContent>
+			<xsd:extension base="ConfigX">
+				<xsd:attribute name="value" type="Int16" use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:element name="configX16" type="ConfigX16" />
+
+	<!-- ConfigX16 Element -->
+	<xsd:complexType name="ConfigX24">
+		<xsd:complexContent>
+			<xsd:extension base="ConfigX">
+				<xsd:attribute name="value" type="Int24" use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:element name="configX24" type="ConfigX24" />
+
+	<!-- Nodes Collection -->
+	<xsd:element name="nodes">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="node" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Node Element -->
+	<xsd:complexType name="Node">
+		<xsd:sequence>
+			<xsd:element ref="features" minOccurs="0" />
+			<xsd:element ref="feedbackPorts" minOccurs="0" />
+			<xsd:element ref="ports" minOccurs="0" />
+			<xsd:element ref="macros" minOccurs="0" />
+			<xsd:element ref="accessories" minOccurs="0" />
+			<xsd:element ref="configurationVariables" minOccurs="0" />
+			<xsd:element ref="flags" minOccurs="0" />
+		</xsd:sequence>
+		<xsd:attribute name="manufacturerId" type="UnsignedByte" />
+		<xsd:attribute name="productId" type="Int16" />
+		<xsd:attribute name="userName" type="xsd:string" />
+		<xsd:attribute name="productName" type="xsd:string" />
+		<xsd:attribute name="uniqueId" type="UniqueIdType" use="required" />
+		<xsd:attribute name="vidPid" type="VidPidType" />
+		<xsd:attribute name="firmwareRelease" type="xsd:string" />
+		<xsd:attribute name="protocol" type="xsd:string" />
+		<!-- specified by the user -->
+	</xsd:complexType>
+	<xsd:element name="node" type="Node" />
+
+	<!-- Features Collection -->
+	<xsd:element name="features">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="feature" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Feature Element -->
+	<xsd:complexType name="Feature">
+		<xsd:attribute name="featureCodeId" type="UnsignedByte" use="required" />
+		<xsd:attribute name="value" type="UnsignedByte" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="optional" />
+	</xsd:complexType>
+	<xsd:element name="feature" type="Feature" />
+	
+	<!-- Configuration Variables Collection -->
+	<xsd:element name="configurationVariables">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="configurationVariable" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Configuration Variable Element -->
+	<xsd:complexType name="ConfigurationVariable">
+		<xsd:attribute name="name" type="xsd:string" use="required" />
+		<xsd:attribute name="defaultValue" type="xsd:string" use="optional" />
+		<xsd:attribute name="value" type="xsd:string" use="required" />
+		<xsd:attribute name="timeout" type="xsd:boolean" use="optional" />
+		<xsd:attribute name="description" type="xsd:string" use="optional" />
+	</xsd:complexType>
+	<xsd:element name="configurationVariable" type="ConfigurationVariable" />
+
+	<!-- Flags Collection -->
+	<xsd:element name="flags">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="flag" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Flag Element -->
+	<xsd:complexType name="Flag">
+		<xsd:attribute name="name" type="xsd:string" use="required" />
+		<xsd:attribute name="number" type="UnsignedByte" use="required" />
+	</xsd:complexType>
+	<xsd:element name="flag" type="Flag" />
+
+	<!-- Ports Collection -->
+	<xsd:element name="ports">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="port" type="Port" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Abstract Port Element -->
+	<xsd:complexType name="Port" abstract="true">
+		<xsd:sequence>
+			<xsd:element name="configX" type="ConfigX" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+		<xsd:attribute name="number" type="Int16" use="required" />
+		<xsd:attribute name="name" type="xsd:string" />
+		<xsd:attribute name="disabled" type="xsd:boolean" />
+		<!-- specified by the user -->
+	</xsd:complexType>
+
+	<!-- Port Feedback Element -->
+	<xsd:complexType name="FeedbackPort">
+		<xsd:attribute name="number" type="UnsignedByte" use="required" />
+		<xsd:attribute name="name" type="xsd:string" />
+	</xsd:complexType>
+	<xsd:element name="feedbackPort" type="FeedbackPort" />
+	
+	<xsd:element name="feedbackPorts">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="feedbackPort" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Port Input Element -->
+	<xsd:complexType name="InputKey">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="ioInputBehaviour" type="IOInputBehaviour" />
+				<xsd:attribute name="switchOffTime" type="UnsignedByte" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputAnalog Element -->
+	<xsd:complexType name="OutputAnalog">
+		<xsd:complexContent>
+			<xsd:extension base="Port" />
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputBacklight Element -->
+	<xsd:complexType name="OutputBacklight">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="dimmingDownSpeed" type="Int16"
+					use="optional" />
+				<xsd:attribute name="dimmingUpSpeed" type="Int16" use="optional" />
+				<xsd:attribute name="dmxChannel" type="UnsignedByte" use="optional" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputLight Element -->
+	<xsd:complexType name="OutputLight">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="brightnessOff" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="brightnessOn" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="dimmingDownSpeed" type="Int16"
+					use="optional" />
+				<xsd:attribute name="dimmingUpSpeed" type="Int16" use="optional" />
+				<xsd:attribute name="rgbValue" type="xsd:int" use="optional" />
+				<xsd:attribute name="transitionTime" type="Int16" use="optional" />
+				<xsd:attribute name="outputMap" type="UnsignedByte" use="optional" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputMotor Element -->
+	<xsd:complexType name="OutputMotor">
+		<xsd:complexContent>
+			<xsd:extension base="Port" />
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputServo Element -->
+	<xsd:complexType name="OutputServo">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="lowerLimit" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="upperLimit" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="movingTime" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="curveFormUp" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="curveFormDown" type="UnsignedByte"
+					use="optional" />
+				<xsd:attribute name="servoExtra" type="UnsignedByte"
+					use="optional" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputSound Element -->
+	<xsd:complexType name="OutputSound">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="pulseTime" type="UnsignedByte" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputSwitch Element -->
+	<xsd:complexType name="OutputSwitch">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="ioBehaviour" type="IOBehaviour" />
+				<xsd:attribute name="switchOffTime" type="UnsignedByte" />
+				<xsd:attribute name="ioSwitchBehaviour" type="IOSwitchBehaviour" />
+				<xsd:attribute name="loadType" type="LoadType" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Port OutputSwitchPair Element -->
+	<xsd:complexType name="OutputSwitchPair">
+		<xsd:complexContent>
+			<xsd:extension base="Port">
+				<xsd:attribute name="switchOffTime" type="UnsignedByte" />
+				<xsd:attribute name="loadType" type="LoadType" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- IOBehaviour -->
+	<xsd:simpleType name="IOBehaviour">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Output" />
+			<xsd:enumeration value="HighPulse" />
+			<xsd:enumeration value="LowPulse" />
+			<xsd:enumeration value="TriState" />
+			<xsd:enumeration value="InputPullup" />
+			<xsd:enumeration value="InputPulldown" />
+			<xsd:enumeration value="OutputLowActive" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- IOSwichBehaviour -->
+	<xsd:simpleType name="IOSwitchBehaviour">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Low" />
+			<xsd:enumeration value="High" />
+			<xsd:enumeration value="Z" />
+			<xsd:enumeration value="WeakLow" />
+			<xsd:enumeration value="WeakHigh" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- IOInputBehaviour -->
+	<xsd:simpleType name="IOInputBehaviour">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="ActiveLow" />
+			<xsd:enumeration value="ActiveHigh" />
+			<xsd:enumeration value="ActiveLowPullup" />
+			<xsd:enumeration value="ActiveHighPulldown" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- LoadType -->
+	<xsd:simpleType name="LoadType">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="SwitchOnly" />
+			<xsd:enumeration value="Resistive" />
+			<xsd:enumeration value="MagCoilNoLimitstop" />
+			<xsd:enumeration value="MagCoilWithLimitstop" />
+			<xsd:enumeration value="Unknown" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- LoadType -->
+	<xsd:simpleType name="DirectionType">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Forward" />
+			<xsd:enumeration value="Backward" />
+			<xsd:enumeration value="Unknown" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- Macros Collection -->
+	<xsd:element name="macros">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="macro" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Macro Element -->
+	<xsd:complexType name="Macro">
+		<xsd:sequence>
+			<xsd:element ref="macroParameters" minOccurs="0" maxOccurs="1" />
+			<xsd:element ref="macroPoints" minOccurs="0" maxOccurs="1" />
+		</xsd:sequence>
+
+		<xsd:attribute name="number" type="UnsignedByte" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="optional" />
+		<!-- specified by the user -->
+	</xsd:complexType>
+	<xsd:element name="macro" type="Macro" />
+	
+	<!-- MacroParameters Collection -->
+	<xsd:complexType name="MacroParameters">
+		<xsd:sequence>
+			<xsd:element name="macroParameter" type="MacroParameter"
+				minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="macroParameters" type="MacroParameters" />
+
+	<!-- Abstract MacroParameter Element -->
+	<xsd:complexType name="MacroParameter" abstract="true">
+	</xsd:complexType>
+
+	<!-- MacroParameter Slowdown -->
+	<xsd:complexType name="MacroParameterSlowdown">
+		<xsd:complexContent>
+			<xsd:extension base="MacroParameter">
+				<xsd:attribute name="speed" use="required">
+					<xsd:simpleType>
+						<xsd:restriction base="xsd:int">
+							<xsd:minInclusive value="1" />
+							<xsd:maxInclusive value="250" />
+						</xsd:restriction>
+					</xsd:simpleType>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroParameter Repeat -->
+	<xsd:complexType name="MacroParameterRepeat">
+		<xsd:complexContent>
+			<xsd:extension base="MacroParameter">
+				<xsd:attribute name="repetitions" use="required">
+					<xsd:simpleType>
+						<xsd:restriction base="xsd:int">
+							<xsd:minInclusive value="0" />
+							<xsd:maxInclusive value="250" />
+						</xsd:restriction>
+					</xsd:simpleType>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroParameter ClockStart -->
+	<xsd:complexType name="MacroParameterClockStart">
+		<xsd:complexContent>
+			<xsd:extension base="MacroParameter">
+				<xsd:attribute name="isEnabled" type="xsd:boolean"
+					use="required" />
+				<xsd:attribute name="weekday" type="MacroWeekday" />
+				<xsd:attribute name="hour" type="Hour" />
+				<xsd:attribute name="minute" type="Minute" />
+				<xsd:attribute name="periodicalRepetition" type="MacroPeriodicalRepetition" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Weekday -->
+	<xsd:simpleType name="Weekday">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Monday" />
+			<xsd:enumeration value="Tuesday" />
+			<xsd:enumeration value="Wednesday" />
+			<xsd:enumeration value="Thursday" />
+			<xsd:enumeration value="Friday" />
+			<xsd:enumeration value="Saturday" />
+			<xsd:enumeration value="Sunday" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="WeekdayExtension">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="EveryDay" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="MacroWeekday">
+		<xsd:union memberTypes="Weekday WeekdayExtension" />
+	</xsd:simpleType>
+
+	<!-- Hour -->
+	<xsd:simpleType name="Hour">
+		<xsd:restriction base="xsd:int">
+			<xsd:minInclusive value="0" />
+			<xsd:maxExclusive value="24" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="HourExtension">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="EveryHour" />
+			<xsd:enumeration value="EveryHourInDaytime" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="MacroHour">
+		<!-- <xsd:union memberTypes="Hour HourExtension"/> -->
+		<xsd:union memberTypes="Hour" />
+	</xsd:simpleType>
+
+	<!-- Minute -->
+	<xsd:simpleType name="Minute">
+		<xsd:restriction base="xsd:int">
+			<xsd:minInclusive value="0" />
+			<xsd:maxExclusive value="60" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="MinuteExtension">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="NoRepetition" />
+			<xsd:enumeration value="EveryMinute" />
+			<xsd:enumeration value="Every15Minutes" />
+			<xsd:enumeration value="Every30Minutes" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<xsd:simpleType name="MacroMinute">
+		<!-- <xsd:union memberTypes="Minute MinuteExtension"/> -->
+		<xsd:union memberTypes="Minute" />
+	</xsd:simpleType>
+
+	<xsd:simpleType name="MacroPeriodicalRepetition">
+		<xsd:union memberTypes="MinuteExtension HourExtension WeekdayExtension" />
+	</xsd:simpleType>
+
+
+	<!-- MacroPoints Collection -->
+	<xsd:complexType name="MacroPoints">
+		<xsd:sequence>
+			<xsd:element ref="macroPoint" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="macroPoints" type="MacroPoints" />
+
+	<!-- Abstract MacroPoint Element -->
+	<xsd:complexType name="MacroPoint" abstract="true">
+		<xsd:attribute name="number" type="UnsignedByte" />
+	</xsd:complexType>
+	<xsd:element name="macroPoint" type="MacroPoint" />
+
+	<!-- MacroPoint AccessoryNotification -->
+	<xsd:complexType name="MacroPointAccessoryNotification">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="function" type="FunctionAccessoryNotification"
+					use="required" />
+				<xsd:attribute name="inputNumber" type="UnsignedByte"
+					use="optional" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for AccessoryNotification -->
+	<xsd:simpleType name="FunctionAccessoryNotification">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Okay" />
+			<xsd:enumeration value="OkayIfInput0" />
+			<xsd:enumeration value="OkayIfInput1" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- MacroPoint AccessoryNotification -->
+	<xsd:complexType name="MacroPointServoMoveQuery">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="outputNumber" type="UnsignedByte" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint CriticalSection -->
+	<xsd:complexType name="MacroPointCriticalSection">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="function" type="FunctionCriticalSection"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for CriticalSection -->
+	<xsd:simpleType name="FunctionCriticalSection">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Begin" />
+			<xsd:enumeration value="End" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- MacroPoint Delay -->
+	<xsd:complexType name="MacroPointDelay">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="delay" type="UnsignedByte" use="required" />
+				<xsd:attribute name="function" type="FunctionDelay"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for Delay -->
+	<xsd:simpleType name="FunctionDelay">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Fixed" />
+			<xsd:enumeration value="Random" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- MacroPoint Flag -->
+	<xsd:complexType name="MacroPointFlag">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="flagNumber" type="UnsignedByte"
+					use="required" />
+				<xsd:attribute name="function" type="FunctionFlag"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for Flag -->
+	<xsd:simpleType name="FunctionFlag">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Set" />
+			<xsd:enumeration value="Reset" />
+			<xsd:enumeration value="Query0" />
+			<xsd:enumeration value="Query1" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- MacroPoint Input -->
+	<xsd:complexType name="MacroPointInput">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="inputNumber" type="UnsignedByte"
+					use="required" />
+				<xsd:attribute name="function" type="FunctionInput"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for Input -->
+	<xsd:simpleType name="FunctionInput">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="WaitFor0" />
+			<xsd:enumeration value="WaitFor1" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- MacroPoint Macro -->
+	<xsd:complexType name="MacroPointMacro">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="macroNumber" type="UnsignedByte"
+					use="required" />
+				<xsd:attribute name="function" type="FunctionMacro"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for Macro -->
+	<xsd:simpleType name="FunctionMacro">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Start" />
+			<xsd:enumeration value="Stop" />
+			<xsd:enumeration value="End" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- Abstract MacroPoint for all Outputs -->
+	<xsd:complexType name="MacroPointOutput" abstract="true">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPoint">
+				<xsd:attribute name="delay" type="UnsignedByte" use="required" />
+				<xsd:attribute name="outputNumber" type="UnsignedByte"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputAnalog -->
+	<xsd:complexType name="MacroPointOutputAnalog">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<!-- TODO -->
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputBacklight -->
+	<xsd:complexType name="MacroPointOutputBacklight">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<xsd:attribute name="brightness" type="UnsignedByte"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputLight -->
+	<xsd:complexType name="MacroPointOutputLight">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<xsd:attribute name="function" type="FunctionOutputLight"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for OutputLight -->
+	<xsd:simpleType name="FunctionOutputLight">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="TurnOff" />
+			<xsd:enumeration value="TurnOn" />
+			<xsd:enumeration value="DimDown" />
+			<xsd:enumeration value="DimUp" />
+			<xsd:enumeration value="NeonFlicker" />
+			<xsd:enumeration value="BlinkA" />
+			<xsd:enumeration value="BlinkB" />
+			<xsd:enumeration value="FlashA" />
+			<xsd:enumeration value="FlashB" />
+			<xsd:enumeration value="DoubleFlash" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- MacroPoint OutputMotor -->
+	<xsd:complexType name="MacroPointOutputMotor">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<xsd:attribute name="direction" type="DirectionType" use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputServo -->
+	<xsd:complexType name="MacroPointOutputServo">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<xsd:attribute name="position" type="UnsignedByte"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputSound -->
+	<xsd:complexType name="MacroPointOutputSound">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<!-- TODO -->
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputSwitch -->
+	<xsd:complexType name="MacroPointOutputSwitch">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<xsd:attribute name="function" type="FunctionOutputSwitch"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- MacroPoint OutputSwitchPair -->
+	<xsd:complexType name="MacroPointOutputSwitchPair">
+		<xsd:complexContent>
+			<xsd:extension base="MacroPointOutput">
+				<xsd:attribute name="function" type="FunctionOutputSwitch"
+					use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Function for OutputSwitch -->
+	<xsd:simpleType name="FunctionOutputSwitch">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="On" />
+			<xsd:enumeration value="Off" />
+		</xsd:restriction>
+	</xsd:simpleType>
+
+	<!-- Function for OutputSwitchPair -->
+	<!-- use same as switch -->
+ 
+	<!-- Accessories Collection -->
+	<xsd:element name="accessories">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element ref="accessory" minOccurs="0" maxOccurs="unbounded" />
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+	<!-- Accessory Element -->
+	<xsd:complexType name="Accessory">
+		<xsd:sequence>
+			<xsd:element ref="aspects" minOccurs="0" maxOccurs="1" />
+		</xsd:sequence>
+
+		<xsd:attribute name="number" type="UnsignedByte" use="required" />
+		<xsd:attribute name="name" type="xsd:string" use="optional" />
+		<xsd:attribute name="startupState" type="UnsignedByte" />
+		<xsd:attribute name="macroMapped" type="xsd:boolean" />
+		<!-- specified by the user -->
+	</xsd:complexType>
+	<xsd:element name="accessory" type="Accessory" />
+
+	<!-- Aspects Collection -->
+	<xsd:complexType name="Aspects">
+		<xsd:sequence>
+			<xsd:element ref="aspect" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="aspects" type="Aspects" />
+
+	<!-- Aspect Element -->
+	<xsd:complexType name="Aspect">
+		<xsd:attribute name="number" type="UnsignedByte" />
+		<xsd:attribute name="name" type="xsd:string" use="optional" />
+		<!-- specified by the user -->
+		<xsd:attribute name="macroNumber" type="UnsignedByte"
+			use="optional" />
+	</xsd:complexType>
+	<xsd:element name="aspect" type="Aspect" />
+
+	<!-- Documentation Element -->
+	<xsd:complexType name="DocumentationType">
+		<xsd:attribute name="language" type="xsd:language" use="required" />
+		<xsd:attribute name="text" type="xsd:string" use="required" />
+		<xsd:attribute name="description" type="xsd:string" use="optional" />
+		<xsd:attribute name="url" type="xsd:anyURI" use="optional" />
+	</xsd:complexType>
+	<xsd:element name="documentation" type="DocumentationType" />
+</xsd:schema>

@@ -21,23 +21,6 @@ public class BidibSimulationNode : Core.Models.BiDiB.Node
     [JsonProperty(Order = 10)]
     public bool AutoAddFeature { get; set; }
 
-    // Attributes from bidib2:Node not present in Core.Node
-    [XmlAttribute("productName")]
-    [JsonProperty(Order = 6)]
-    public string ProductName { get; set; }
-
-    [XmlAttribute("firmwareRelease")]
-    [JsonProperty(Order = 9)]
-    public string FirmwareRelease { get; set; }
-
-    [XmlAttribute("protocol")]
-    [JsonProperty(Order = 8)]
-    public string Protocol { get; set; }
-
-    [XmlAttribute("vidPid")]
-    [JsonProperty(Order = 11)]
-    public string VidPid { get; set; }
-    
     [XmlArray("subNodes", Namespace = Namespaces.Simulation30NamespaceUrl)]
     [XmlArrayItem("bidibNode", IsNullable = false, Namespace = Namespaces.Simulation30NamespaceUrl)]
     [JsonProperty(Order = 40)]

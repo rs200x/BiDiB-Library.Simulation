@@ -44,7 +44,6 @@ public class SimulationNode : Node, IDisposable
 
     public string SoftwareVersion { get; set; }
     public string ProtocolVersion { get; set; }
-    public string ProductName { get; set; }
 
     public Services.ISignalQualitySimulator SignalQualitySimulator { get; set; }
 

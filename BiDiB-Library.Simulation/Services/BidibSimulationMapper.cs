@@ -51,7 +51,7 @@ internal static class BidibSimulationMapper
                     .Select(f =>
                         !Enum.TryParse(f.Type, out BiDiBFeature featureType)
                             ? null
-                            : new Feature { FeatureId = (byte)featureType, Value = (byte)f.Value })
+                            : new Feature { FeatureId = (byte)featureType, Value = (byte)f.Value, Name = f.Type })
                     .Where(f => f != null)
             ];
         }

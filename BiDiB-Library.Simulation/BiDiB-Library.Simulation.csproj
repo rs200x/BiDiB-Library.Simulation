@@ -41,7 +41,7 @@
 		</When>
 		<When Condition="'$(Configuration)'=='Release' ">
 			<ItemGroup>
-				<PackageReference Include="org.bidib.Net.Core" Version="1.2.0-dev.34" />
+				<PackageReference Include="org.bidib.Net.Core" Version="1.2.0-dev.35" />
 			</ItemGroup>
 		</When>
 	</Choose>
