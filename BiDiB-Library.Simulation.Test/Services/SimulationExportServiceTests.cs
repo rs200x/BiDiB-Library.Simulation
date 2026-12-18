@@ -1,13 +1,15 @@
+using System.IO;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using org.bidib.Net.Core;
 using org.bidib.Net.Core.Models;
 using org.bidib.Net.Core.Models.BiDiB;
+using org.bidib.Net.Core.Services;
 using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Simulation.Models.Definition;
 using org.bidib.Net.Simulation.Services;
 using org.bidib.Net.Testing;
-using Node = org.bidib.Net.Simulation.Models.Definition.Node;
 
 namespace org.bidib.Net.Simulation.Test.Services;
 
@@ -45,7 +47,7 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         Target.Export(nodes, filePath);
 
         // Assert
-        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()), Times.Never);
+        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
@@ -59,7 +61,7 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         Target.Export(nodes, filePath);
 
         // Assert
-        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()), Times.Never);
+        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
@@ -81,28 +83,27 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         var nodes = new List<BiDiBNode> { node0, node1, node2 };
         var filePath = "test.json";
 
-        SimulationDefinition? definition = null!;
-        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()))
-            .Callback<object, string>((d, _) => definition = d as SimulationDefinition).Returns(true);
+        SimulationDefinition3? definition = null;
+        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()))
+            .Callback<object, string>((d, _) => definition = d as SimulationDefinition3).Returns(true);
 
         // Act
         Target.Export(nodes, filePath);
 
         // Assert
-        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), filePath), Times.Once);
+        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), filePath), Times.Once);
         definition.Should().NotBeNull();
-        definition!.Master.Should().NotBeNull();
-        definition.Master.Nodes.Should().HaveCount(2);
-        definition.Master.Nodes.Should().AllBeOfType<Node>();
-        definition.Master.Nodes.ElementAt(0).Address.Should().Be("1");
-        definition.Master.Nodes.ElementAt(1).Address.Should().Be("2");
+        definition!.BidibNode.Should().NotBeNull();
+        definition.BidibNode.SubNodes.Should().HaveCount(2);
+        definition.BidibNode.SubNodes[0].Address.Should().Be("1");
+        definition.BidibNode.SubNodes[1].Address.Should().Be("2");
     }
 
     [TestMethod]
     public void Export_ShouldMapNodeProperties_Correctly()
     {
         // Arrange
-        var uniqueIdBytes = new byte[] { 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0 };
+        var uniqueIdBytes = new byte[] { 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE };
         var features = new List<Feature>
         {
             new() { FeatureId = (byte)BiDiBFeature.FEATURE_BST_VOLT_ADJUSTABLE, Value = 123 },
@@ -112,36 +113,43 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         var node0 = new BiDiBNode
         {
             Address = [0],
+            ProductName = "GBMBoost Master",
             UserName = "Master Node",
             SoftwareVersion = [1, 2, 3],
             ProtocolVersion = [0, 8],
             Features = features.ToArray(),
+            FeedbackPorts = [new FeedbackPort { Number = 0, Name = "Track 0" }],
             UniqueIdBytes = uniqueIdBytes
         };
         var nodes = new List<BiDiBNode> { node0 };
         var filePath = "props.json";
 
-        SimulationDefinition? definition = null!;
-        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()))
-            .Callback<object, string>((d, _) => definition = d as SimulationDefinition).Returns(true);
+        SimulationDefinition3? definition = null;
+        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()))
+            .Callback<object, string>((d, _) => definition = d as SimulationDefinition3).Returns(true);
 
         // Act
         Target.Export(nodes, filePath);
 
         // Assert
         definition.Should().NotBeNull();
-        var master = definition!.Master;
+        var master = definition!.BidibNode;
         master.Should().NotBeNull();
         master.Address.Should().Be("0");
+        master.ProductName.Should().Be("GBMBoost Master");
         master.UserName.Should().Be("Master Node");
-        master.SoftwareVersion.Should().Be("1.02.03");
-        master.ProtocolVersion.Should().Be("0.8");
-        master.UniqueIdString.Should().Be("123456789ABCDEF0");
+        master.FirmwareRelease.Should().Be("1.02.03");
+        master.Protocol.Should().Be("0.8");
+        master.UniqueId.Should().Be(node0.UniqueId);
         master.Features.Should().HaveCount(2);
-        master.Features.ElementAt(0).Type.Should().Be("FEATURE_BST_VOLT_ADJUSTABLE");
-        master.Features.ElementAt(0).Value.Should().Be(123);
-        master.Features.ElementAt(1).Type.Should().Be("FEATURE_BST_CURMEAS_INTERVAL");
-        master.Features.ElementAt(1).Value.Should().Be(1);
+        master.Features[0].FeatureId.Should().Be((byte)BiDiBFeature.FEATURE_BST_VOLT_ADJUSTABLE);
+        master.Features[0].Name.Should().Be("FEATURE_BST_VOLT_ADJUSTABLE");
+        master.Features[0].Value.Should().Be(123);
+        master.Features[1].FeatureId.Should().Be((byte)BiDiBFeature.FEATURE_BST_CURMEAS_INTERVAL);
+        master.Features[1].Name.Should().Be("FEATURE_BST_CURMEAS_INTERVAL");
+        master.Features[1].Value.Should().Be(1);
+        master.FeedbackPorts.Should().ContainSingle(p => p.Number == 0 && p.Name == "Track 0");
+        master.SubNodes.Should().BeNull();
     }
 
     [TestMethod]
@@ -179,35 +187,36 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         var nodes = new List<BiDiBNode> { node0, node1, node2, node3, node4, node5 };
         var filePath = "deep.json";
 
-        SimulationDefinition? definition = null!;
-        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()))
-            .Callback<object, string>((d, _) => definition = d as SimulationDefinition).Returns(true);
+        SimulationDefinition3? definition = null;
+        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()))
+            .Callback<object, string>((d, _) => definition = d as SimulationDefinition3).Returns(true);
 
         // Act
         Target.Export(nodes, filePath);
 
         // Assert
         definition.Should().NotBeNull();
-        definition!.Master.Nodes.Should().HaveCount(1);
+        definition!.BidibNode.SubNodes.Should().HaveCount(1);
 
-        var level1Hub = definition.Master.Nodes.ElementAt(0).Should().BeOfType<Hub>().Subject;
-        level1Hub.Address.Should().Be("1");
-        level1Hub.Nodes.Should().HaveCount(1);
+        var level1 = definition.BidibNode.SubNodes[0];
+        level1.Address.Should().Be("1");
+        level1.SubNodes.Should().HaveCount(1);
 
-        var level2Hub = level1Hub.Nodes.ElementAt(0).Should().BeOfType<Hub>().Subject;
-        level2Hub.Address.Should().Be("1");
-        level2Hub.Nodes.Should().HaveCount(1);
+        var level2 = level1.SubNodes[0];
+        level2.Address.Should().Be("1");
+        level2.SubNodes.Should().HaveCount(1);
 
-        var level3Hub = level2Hub.Nodes.ElementAt(0).Should().BeOfType<Hub>().Subject;
-        level3Hub.Address.Should().Be("1");
-        level3Hub.Nodes.Should().HaveCount(1);
+        var level3 = level2.SubNodes[0];
+        level3.Address.Should().Be("1");
+        level3.SubNodes.Should().HaveCount(1);
 
-        var level4Hub = level3Hub.Nodes.ElementAt(0).Should().BeOfType<Hub>().Subject;
-        level4Hub.Address.Should().Be("1");
-        level4Hub.Nodes.Should().HaveCount(1);
+        var level4 = level3.SubNodes[0];
+        level4.Address.Should().Be("1");
+        level4.SubNodes.Should().HaveCount(1);
 
-        var level5Node = level4Hub.Nodes.ElementAt(0).Should().BeOfType<Node>().Subject;
-        level5Node.Address.Should().Be("1");
+        var level5 = level4.SubNodes[0];
+        level5.Address.Should().Be("1");
+        level5.SubNodes.Should().BeNull();
     }
 
     [TestMethod]
@@ -230,22 +239,21 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         var nodes = new List<BiDiBNode> { node0, node1, node2, node3, node4, node5 };
         var filePath = "siblings.json";
 
-        SimulationDefinition? definition = null!;
-        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()))
-            .Callback<object, string>((d, _) => definition = d as SimulationDefinition).Returns(true);
+        SimulationDefinition3? definition = null;
+        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()))
+            .Callback<object, string>((d, _) => definition = d as SimulationDefinition3).Returns(true);
 
         // Act
         Target.Export(nodes, filePath);
 
         // Assert
         definition.Should().NotBeNull();
-        definition!.Master.Nodes.Should().HaveCount(5);
-        definition.Master.Nodes.Should().AllBeOfType<Node>();
+        definition!.BidibNode.SubNodes.Should().HaveCount(5);
 
         for (int i = 0; i < 5; i++)
         {
-            definition.Master.Nodes.ElementAt(i).Address.Should().Be((i + 1).ToString());
-            definition.Master.Nodes.ElementAt(i).UserName.Should().Be($"N{i + 1}");
+            definition.BidibNode.SubNodes[i].Address.Should().Be((i + 1).ToString());
+            definition.BidibNode.SubNodes[i].UserName.Should().Be($"N{i + 1}");
         }
     }
 
@@ -258,13 +266,13 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         var nodes = new List<BiDiBNode> { node0 };
         var filePath = "fail.json";
 
-        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>())).Returns(false);
+        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>())).Returns(false);
 
         // Act
         Target.Export(nodes, filePath);
 
         // Assert
-        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), filePath), Times.Once);
+        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), filePath), Times.Once);
     }
 
     [TestMethod]
@@ -295,35 +303,92 @@ public class SimulationExportServiceTests : TestClass<SimulationExportService>
         var nodes = new List<BiDiBNode> { node0, node1, node2, node3, node4, node5, node6 };
         var filePath = "mixed.json";
 
-        SimulationDefinition? definition = null!;
-        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), It.IsAny<string>()))
-            .Callback<object, string>((d, _) => definition = d as SimulationDefinition).Returns(true);
+        SimulationDefinition3? definition = null;
+        jsonService.Setup(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), It.IsAny<string>()))
+            .Callback<object, string>((d, _) => definition = d as SimulationDefinition3).Returns(true);
 
         // Act
         Target.Export(nodes, filePath);
 
         // Assert
         definition.Should().NotBeNull();
-        definition!.Master.Nodes.Should().HaveCount(2);
+        definition!.BidibNode.SubNodes.Should().HaveCount(2);
 
-        // First child should be a Hub
-        var hub1 = definition.Master.Nodes.ElementAt(0).Should().BeOfType<Hub>().Subject;
+        var hub1 = definition.BidibNode.SubNodes[0];
         hub1.Address.Should().Be("1");
-        hub1.Nodes.Should().HaveCount(3);
+        hub1.SubNodes.Should().HaveCount(3);
+        hub1.SubNodes[0].Address.Should().Be("1");
+        hub1.SubNodes[1].Address.Should().Be("2");
+        hub1.SubNodes[2].Address.Should().Be("3");
 
-        // Hub1's children: Leaf, SubHub, Leaf
-        hub1.Nodes.ElementAt(0).Should().BeOfType<Node>().Which.Address.Should().Be("1");
-        hub1.Nodes.ElementAt(1).Should().BeOfType<Hub>().Which.Address.Should().Be("2");
-        hub1.Nodes.ElementAt(2).Should().BeOfType<Node>().Which.Address.Should().Be("3");
+        var subHub = hub1.SubNodes[1];
+        subHub.SubNodes.Should().HaveCount(1);
+        subHub.SubNodes[0].Address.Should().Be("1");
 
-        // SubHub should have one child
-        var subHub = (Hub)hub1.Nodes.ElementAt(1);
-        subHub.Nodes.Should().HaveCount(1);
-        subHub.Nodes.ElementAt(0).Should().BeOfType<Node>().Which.Address.Should().Be("1");
+        var leaf4 = definition.BidibNode.SubNodes[1];
+        leaf4.Address.Should().Be("2");
+        leaf4.SubNodes.Should().BeNull();
 
-        // Second child should be a simple Node
-        definition.Master.Nodes.ElementAt(1).Should().BeOfType<Node>().Which.Address.Should().Be("2");
+        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition3>(), filePath), Times.Once);
+    }
 
-        jsonService.Verify(x => x.SaveToFile(It.IsAny<SimulationDefinition>(), filePath), Times.Once);
+    [TestMethod]
+    public void Export_ShouldWriteSimulationDefinition3Json_ThatRoundTripsThroughSimulationFileLoader()
+    {
+        // Arrange
+        var tempFile = Path.Combine(Path.GetTempPath(), $"simv3-export-{Guid.NewGuid():N}.json");
+        try
+        {
+            var realJsonService = new JsonService(NullLoggerFactory.Instance);
+            var ioService = new IoService(NullLogger<IoService>.Instance);
+            var xmlService = new XmlService(ioService, NullLoggerFactory.Instance);
+            var exporter = new SimulationExportService(realJsonService);
+            var loader = new SimulationFileLoader(ioService, xmlService, realJsonService, NullLogger<SimulationFileLoader>.Instance);
+
+            var nodes = new List<BiDiBNode>
+            {
+                new()
+                {
+                    Address = [0],
+                    UniqueId = 0x05000D6B000000L,
+                    ProductName = "BiDiB-IF2",
+                    UserName = "Master",
+                    SoftwareVersion = [2, 4, 3],
+                    ProtocolVersion = [0, 8],
+                    Features = []
+                },
+                new()
+                {
+                    Address = [1],
+                    UniqueId = 0x05000D01000001L,
+                    ProductName = "GBM16TS",
+                    UserName = "Station",
+                    SoftwareVersion = [1, 0, 0],
+                    ProtocolVersion = [0, 7],
+                    Features = [new Feature { FeatureId = (byte)BiDiBFeature.FEATURE_BM_SIZE, Value = 16 }],
+                    FeedbackPorts = [new FeedbackPort { Number = 0, Name = "Track 0" }]
+                }
+            };
+
+            // Act
+            exporter.Export(nodes, tempFile);
+            var rawJson = File.ReadAllText(tempFile);
+            var loaded = loader.Load(tempFile);
+
+            // Assert
+            rawJson.Should().Contain("\"bidibNode\"", "exported file must use SimulationDefinition3 format, not legacy master format");
+            rawJson.Should().NotContain("\"master\"");
+            loaded.BidibNode.Address.Should().Be("0");
+            loaded.BidibNode.SubNodes.Should().ContainSingle();
+            loaded.BidibNode.SubNodes[0].Address.Should().Be("1");
+            loaded.BidibNode.SubNodes[0].FeedbackPorts.Should().ContainSingle(p => p.Number == 0 && p.Name == "Track 0");
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
     }
 }

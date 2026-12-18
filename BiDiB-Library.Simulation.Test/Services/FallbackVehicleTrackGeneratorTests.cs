@@ -126,4 +126,32 @@ public class FallbackVehicleTrackGeneratorTests : TestClass
         config.Should().NotBeNull();
         config.Vehicles.Should().BeEmpty();
     }
+
+    [TestMethod]
+    public void GenerateMissing_ShouldFillRemainingVehiclesUpToTargetCount_SkippingExistingAddresses()
+    {
+        // Arrange
+        using var node1 = CreateNodeWithFeedbackPorts([1], 16);
+
+        // Act
+        var config = FallbackVehicleTrackGenerator.GenerateMissing([node1], [3, 7], 10, new Random(123));
+
+        // Assert
+        config.Vehicles.Should().HaveCount(8);
+        config.Vehicles.Select(v => v.Address).Should().Equal(1, 2, 4, 5, 6, 8, 9, 10);
+    }
+
+    [TestMethod]
+    public void GenerateMissing_ShouldReturnEmpty_WhenTargetCountAlreadyMet()
+    {
+        // Arrange
+        using var node1 = CreateNodeWithFeedbackPorts([1], 16);
+        ushort[] existing = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+        // Act
+        var config = FallbackVehicleTrackGenerator.GenerateMissing([node1], existing, 10, new Random(123));
+
+        // Assert
+        config.Vehicles.Should().BeEmpty();
+    }
 }

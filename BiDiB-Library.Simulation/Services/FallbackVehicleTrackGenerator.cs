@@ -10,14 +10,30 @@ namespace org.bidib.Net.Simulation.Services;
 
 public static class FallbackVehicleTrackGenerator
 {
+    public const int DefaultVehicleCount = 10;
     private const ushort FirstVehicleAddress = 1;
-    private const ushort LastVehicleAddress = 10;
     private const int MinRouteLength = 6;
     private const int MaxRouteLength = 12;
 
     public static VehicleTrackConfig Generate(IEnumerable<SimulationNode> nodes, Random random = null)
     {
-        if (nodes == null)
+        return GenerateMissing(nodes, [], DefaultVehicleCount, random);
+    }
+
+    public static VehicleTrackConfig GenerateMissing(
+        IEnumerable<SimulationNode> nodes,
+        IReadOnlyCollection<ushort> existingAddresses,
+        int targetVehicleCount = DefaultVehicleCount,
+        Random random = null)
+    {
+        if (nodes == null || targetVehicleCount <= 0)
+        {
+            return new VehicleTrackConfig { Vehicles = [] };
+        }
+
+        var existing = existingAddresses != null ? new HashSet<ushort>(existingAddresses) : [];
+        var missingCount = targetVehicleCount - existing.Count;
+        if (missingCount <= 0)
         {
             return new VehicleTrackConfig { Vehicles = [] };
         }
@@ -29,10 +45,17 @@ public static class FallbackVehicleTrackGenerator
         }
 
         var rng = random ?? new Random();
-        var vehicles = new List<VehicleDefinition>(LastVehicleAddress - FirstVehicleAddress + 1);
+        var vehicles = new List<VehicleDefinition>(missingCount);
+        var address = FirstVehicleAddress;
 
-        for (var address = FirstVehicleAddress; address <= LastVehicleAddress; address++)
+        while (vehicles.Count < missingCount)
         {
+            if (existing.Contains(address))
+            {
+                address++;
+                continue;
+            }
+
             var routeLength = Math.Min(availablePorts.Count, rng.Next(MinRouteLength, MaxRouteLength + 1));
             var track = SelectCyclicRoute(availablePorts, routeLength, rng);
             vehicles.Add(new VehicleDefinition
@@ -40,6 +63,7 @@ public static class FallbackVehicleTrackGenerator
                 Address = address,
                 Track = track
             });
+            address++;
         }
 
         return new VehicleTrackConfig { Vehicles = [.. vehicles] };

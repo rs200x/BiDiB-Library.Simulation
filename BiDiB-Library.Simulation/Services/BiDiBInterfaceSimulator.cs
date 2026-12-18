@@ -25,7 +25,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     private readonly Dictionary<int, SimulationNode> nodes;
     private readonly List<VehicleTrackRunner> vehicleRunners = [];
     private readonly ILogger logger;
-    private bool hasLoadedVehicleTracks;
+    private VehicleTrackConfig loadedVehicleTracks;
 
     public ISignalQualitySimulator SignalQualitySimulator { get; } = new SignalQualitySimulator();
 
@@ -124,13 +124,14 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     {
         if (vehicleTrackConfig?.Vehicles == null) { return; }
 
-        hasLoadedVehicleTracks = true;
-        AddVehicleRunners(vehicleTrackConfig);
-        logger.LogInformation("Loaded {Count} vehicle track(s)", vehicleRunners.Count);
+        loadedVehicleTracks = vehicleTrackConfig;
+        logger.LogInformation("Loaded {Count} vehicle track(s)", vehicleTrackConfig.Vehicles.Length);
     }
 
     private void AddVehicleRunners(VehicleTrackConfig vehicleTrackConfig)
     {
+        if (vehicleTrackConfig?.Vehicles == null) { return; }
+
         foreach (var vehicle in vehicleTrackConfig.Vehicles)
         {
             if (vehicle.Track == null || vehicle.Track.Length == 0) { continue; }
@@ -205,15 +206,23 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         Task.Factory.StartNew(ProcessInputQueue, TaskCreationOptions.LongRunning);
         Task.Factory.StartNew(ProcessOutputQueue, TaskCreationOptions.LongRunning);
 
-        if (!hasLoadedVehicleTracks)
+        ClearVehicleRunners();
+        AddVehicleRunners(loadedVehicleTracks);
+
+        var definedAddresses = loadedVehicleTracks?.Vehicles?
+            .Where(v => v?.Track is { Length: > 0 })
+            .Select(v => v.Address)
+            .Distinct()
+            .ToList() ?? [];
+
+        var fallbackTracks = FallbackVehicleTrackGenerator.GenerateMissing(
+            nodes.Values,
+            definedAddresses,
+            FallbackVehicleTrackGenerator.DefaultVehicleCount);
+        if (fallbackTracks.Vehicles.Length > 0)
         {
-            ClearVehicleRunners();
-            var fallbackTracks = FallbackVehicleTrackGenerator.Generate(nodes.Values);
-            if (fallbackTracks.Vehicles.Length > 0)
-            {
-                AddVehicleRunners(fallbackTracks);
-                logger.LogInformation("Generated {Count} fallback vehicle track(s)", vehicleRunners.Count);
-            }
+            AddVehicleRunners(fallbackTracks);
+            logger.LogInformation("Generated {Count} fallback vehicle track(s)", fallbackTracks.Vehicles.Length);
         }
 
         foreach (var simulationNode in nodes.Values)

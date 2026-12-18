@@ -89,9 +89,9 @@ public class BiDiBInterfaceSimulatorTests : TestClass
     }
 
     [TestMethod]
-    public async Task Start_ShouldEmitOccupancyOnlyForLoadedTrackPorts_WhenVehicleTracksAreLoaded()
+    public async Task Start_ShouldRunLoadedTracksAndGenerateMissingVehiclesUpTo10_WhenFewerThan10VehicleTracksAreLoaded()
     {
-        // Arrange
+        // Arrange: only 1 vehicle (address 3) defined on node 1 ports 0..1
         using var simulator = CreateSimulator(out var messageFactory);
         var receivedMessages = new ConcurrentBag<BiDiBInputMessage>();
         simulator.DataReceived = bytes =>
@@ -103,7 +103,7 @@ public class BiDiBInterfaceSimulatorTests : TestClass
             }
         };
 
-        simulator.Load(CreateMultiNodeDefinition(node1BmSize: 16, node4BmSize: 16));
+        simulator.Load(CreateMultiNodeDefinition(node1BmSize: 16, node4BmSize: 8));
         simulator.LoadVehicleTracks(new VehicleTrackConfig
         {
             Vehicles =
@@ -127,25 +127,82 @@ public class BiDiBInterfaceSimulatorTests : TestClass
         EnableDccOnNodes(simulator, [1], [4]);
 
         await WaitUntilAsync(
-            () => receivedMessages.OfType<FeedbackOccupiedMessage>().Count() >= 2,
+            () => receivedMessages
+                .OfType<FeedbackAddressMessage>()
+                .SelectMany(m => m.Addresses.Select(a => a.Address))
+                .Distinct()
+                .Count() == 10,
             TimeSpan.FromSeconds(5));
 
         simulator.Stop();
 
-        // Assert
+        // Assert: all 10 vehicles (1..10) run, and vehicle 3 stays strictly on its defined track (1:0, 1:1)
+        var addressMessages = receivedMessages.OfType<FeedbackAddressMessage>().ToList();
+        var observedVehicles = addressMessages
+            .SelectMany(m => m.Addresses.Select(a => a.Address))
+            .Distinct()
+            .OrderBy(a => a)
+            .ToList();
+
+        observedVehicles.Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        var vehicle3Messages = addressMessages.Where(m => m.Addresses.Any(a => a.Address == 3)).ToList();
+        vehicle3Messages.Should().NotBeEmpty();
+        vehicle3Messages.Should().OnlyContain(m =>
+            m.Address.GetArrayValue() == 1 && (m.FeedbackNumber == 0 || m.FeedbackNumber == 1));
+    }
+
+    [TestMethod]
+    public async Task Start_ShouldEmitOccupancyOnlyForLoadedTrackPorts_WhenAll10VehicleTracksAreLoaded()
+    {
+        // Arrange: all 10 vehicles defined strictly on node 1 ports 0..9
+        using var simulator = CreateSimulator(out var messageFactory);
+        var receivedMessages = new ConcurrentBag<BiDiBInputMessage>();
+        simulator.DataReceived = bytes =>
+        {
+            var msg = messageFactory.CreateInputMessage(bytes);
+            if (msg != null)
+            {
+                receivedMessages.Add(msg);
+            }
+        };
+
+        simulator.Load(CreateMultiNodeDefinition(node1BmSize: 16, node4BmSize: 16));
+        simulator.LoadVehicleTracks(new VehicleTrackConfig
+        {
+            Vehicles = Enumerable.Range(1, 10).Select(i => new VehicleDefinition
+            {
+                Address = (ushort)i,
+                MinDwellSeconds = 1,
+                MaxDwellSeconds = 1,
+                Track =
+                [
+                    new TrackSegment { NodeAddress = "1", PortNumber = i - 1 },
+                    new TrackSegment { NodeAddress = "1", PortNumber = i }
+                ]
+            }).ToArray()
+        });
+
+        // Act
+        simulator.Start();
+        EnableDccOnNodes(simulator, [1], [4]);
+
+        await WaitUntilAsync(
+            () => receivedMessages
+                .OfType<FeedbackAddressMessage>()
+                .SelectMany(m => m.Addresses.Select(a => a.Address))
+                .Distinct()
+                .Count() == 10,
+            TimeSpan.FromSeconds(5));
+
+        simulator.Stop();
+
+        // Assert: non-track node (address 4) receives zero occupancy activity
         var occMessages = receivedMessages.OfType<FeedbackOccupiedMessage>().ToList();
         var freeMessages = receivedMessages.OfType<FeedbackMessage>().Where(m => m.MessageType == BiDiBMessage.MSG_BM_FREE).ToList();
         var addressMessages = receivedMessages.OfType<FeedbackAddressMessage>().ToList();
 
         occMessages.Should().NotBeEmpty();
-        occMessages.Should().OnlyContain(m => m.Address.GetArrayValue() == 1 && (m.FeedbackNumber == 0 || m.FeedbackNumber == 1));
-        freeMessages.Should().OnlyContain(m => m.Address.GetArrayValue() == 1 && (m.FeedbackNumber == 0 || m.FeedbackNumber == 1));
-        addressMessages.Should().OnlyContain(m =>
-            m.Address.GetArrayValue() == 1
-            && (m.FeedbackNumber == 0 || m.FeedbackNumber == 1)
-            && m.Addresses.All(a => a.Address == 3));
-
-        // Non-track node (address 4) must receive zero occupancy activity
         occMessages.Should().NotContain(m => m.Address.GetArrayValue() == 4);
         freeMessages.Should().NotContain(m => m.Address.GetArrayValue() == 4);
         addressMessages.Should().NotContain(m => m.Address.GetArrayValue() == 4);

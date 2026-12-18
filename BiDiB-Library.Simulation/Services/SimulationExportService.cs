@@ -4,6 +4,7 @@ using System.ComponentModel.Composition;
 using System.Globalization;
 using System.Linq;
 using org.bidib.Net.Core.Models;
+using org.bidib.Net.Core.Models.BiDiB;
 using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Core.Services.Interfaces;
 using org.bidib.Net.Core.Utils;
@@ -28,11 +29,11 @@ public class SimulationExportService(IJsonService jsonService) : ISimulationExpo
             return;
         }
 
-        var master = GetNode<Master>(root, [.. nodes]);
+        var bidibNode = ToSimulationNode(root, [.. nodes]);
 
-        var definition = new SimulationDefinition
+        var definition = new SimulationDefinition3
         {
-            Master = master
+            BidibNode = bidibNode
         };
 
         var result = jsonService.SaveToFile(definition, filePath);
@@ -43,36 +44,39 @@ public class SimulationExportService(IJsonService jsonService) : ISimulationExpo
         }
     }
 
-    private TNode GetNode<TNode>(BiDiBNode node, ICollection<BiDiBNode> nodes) where TNode : Node, new()
+    private BidibSimulationNode ToSimulationNode(BiDiBNode node, ICollection<BiDiBNode> nodes)
     {
-        var simNode = new TNode
+        var children = GetChildren(nodes, node).ToArray();
+        var features = node.Features ?? [];
+        var feedbackPorts = node.FeedbackPorts;
+
+        return new BidibSimulationNode
         {
             Address = node.Address[^1].ToString(CultureInfo.InvariantCulture),
-            SoftwareVersion = node.SoftwareVersionString,
-            ProtocolVersion = node.ProtocolVersionString,
+            UniqueId = node.UniqueId,
+            Protocol = node.ProtocolVersionString,
+            FirmwareRelease = node.SoftwareVersionString,
+            ProductName = node.ProductName,
             UserName = node.FullUserName,
-            UniqueIdString = string.Join("", node.UniqueIdBytes.Select(x => $"{x:X2}")),
-            Features = [.. node.Features.Select(x => new FeatureType
+            Features = [.. features.Select(x => new Feature
             {
-                Type = x.FeatureType.ToString(),
-                Value = x.Value
-
+                FeatureId = x.FeatureId,
+                Value = x.Value,
+                Name = x.FeatureType.ToString()
             })],
+            FeedbackPorts = feedbackPorts is { Length: > 0 }
+                ? [.. feedbackPorts.Select(p => new FeedbackPort { Number = p.Number, Name = p.Name })]
+                : null,
+            SubNodes = children.Length > 0 ? children : null
         };
-
-        if (simNode is IHasSubNodes withSubNodes)
-        {
-            withSubNodes.Nodes = [.. GetChildren(nodes, node)];
-        }
-
-        return simNode;
     }
 
-    private IEnumerable<Node> GetChildren(ICollection<BiDiBNode> nodes, BiDiBNode parent)
+    private IEnumerable<BidibSimulationNode> GetChildren(ICollection<BiDiBNode> nodes, BiDiBNode parent)
     {
-        return (from node in nodes where IsOnSameLevel(parent.Address, node.Address) select ToNode(node)).ToList();
-
-        Node ToNode(BiDiBNode node) => node.HasSubNodesFunctions ? GetNode<Hub>(node, nodes) : GetNode<Node>(node, nodes);
+        return nodes
+            .Where(node => IsOnSameLevel(parent.Address, node.Address))
+            .Select(node => ToSimulationNode(node, nodes))
+            .ToList();
     }
 
     private static bool IsOnSameLevel(byte[] parentAddress, byte[] childAddress)
