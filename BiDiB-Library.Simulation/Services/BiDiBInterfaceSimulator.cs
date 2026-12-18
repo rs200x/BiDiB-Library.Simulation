@@ -188,7 +188,16 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         isActive = true;
         Task.Factory.StartNew(ProcessInputQueue, TaskCreationOptions.LongRunning);
         Task.Factory.StartNew(ProcessOutputQueue, TaskCreationOptions.LongRunning);
-        
+
+        if (vehicleRunners.Count == 0)
+        {
+            var fallbackTracks = FallbackVehicleTrackGenerator.Generate(nodes.Values);
+            if (fallbackTracks.Vehicles.Length > 0)
+            {
+                LoadVehicleTracks(fallbackTracks);
+            }
+        }
+
         foreach (var simulationNode in nodes.Values)
         {
             simulationNode.Start();
