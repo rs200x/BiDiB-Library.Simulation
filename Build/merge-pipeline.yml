@@ -52,7 +52,7 @@ steps:
       publishTestResults: true
       arguments: '--configuration $(buildConfiguration) --no-build --filter "TestCategory=UnitTest|TestCategory=IntegrationTest" --collect "Code Coverage" --settings "$(System.DefaultWorkingDirectory)/CodeCoverage.runsettings"'
 
-  - task: BuildQualityChecks@9
+  - task: BuildQualityChecks@10
     continueOnError: true
     inputs:
       checkWarnings: true

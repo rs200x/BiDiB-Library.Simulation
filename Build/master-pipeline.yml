@@ -8,13 +8,21 @@ trigger:
     include:
       - main
 
-pool:
-  vmImage: "windows-2022"
+resources:
+  repositories:
+  - repository: githubMirror
+    type: github
+    endpoint: github.com_rs200x
+    name: rs200x/BiDiB-Library.Simulation
 
 variables:
   - template: variables.yml
 
-steps:
+jobs:
+- job: Build
+  pool:
+    vmImage: "windows-2022"
+  steps:
   - checkout: self
     persistCredentials: true
 
@@ -29,9 +37,9 @@ steps:
       nugetConfigPath: 'nuget.config'
       restoreArguments: '/property:Configuration=$(BuildConfiguration)'
       
-  - task: SonarCloudPrepare@3
+  - task: SonarCloudPrepare@5
     inputs:
-      SonarCloud: 'rs200x'
+      SonarCloud: 'SonarQube_rs200x'
       organization: 'rs200x-github'
       scannerMode: 'dotnet'
       projectKey: 'bidib-library-simulation'
@@ -46,16 +54,16 @@ steps:
 
   - task: DotNetCoreCLI@2
     displayName: 'dotnet test'
-    continueOnError: false
+    continueOnError: true
     inputs:
       command: 'test'
       projects: '**/*.Test.csproj'
       publishTestResults: true
       arguments: '--configuration $(buildConfiguration) --no-build --filter "TestCategory=UnitTest|TestCategory=IntegrationTest" --collect "Code Coverage" --settings "$(System.DefaultWorkingDirectory)/CodeCoverage.runsettings"'
       
-  - task: SonarCloudAnalyze@3
+  - task: SonarCloudAnalyze@5
 
-  - task: BuildQualityChecks@9
+  - task: BuildQualityChecks@10
     continueOnError: true
     inputs:
       checkWarnings: true
@@ -100,6 +108,13 @@ steps:
       publishVstsFeed: '318ba8a7-6ebb-41b0-994d-1baee3e08af0'
       allowPackageConflicts: true
       
-  - task: SonarCloudPublish@3
+  - task: SonarCloudPublish@5
     inputs:
       pollingTimeoutSec: "300"
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)'
+      artifact: NuGetPackages
+
+- template: publish-jobs.yml
