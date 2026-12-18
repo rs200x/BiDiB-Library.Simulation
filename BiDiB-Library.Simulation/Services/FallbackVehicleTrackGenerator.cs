@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using org.bidib.Net.Core;
 using org.bidib.Net.Core.Models.BiDiB.Extensions;
 using org.bidib.Net.Simulation.Models.Nodes;
@@ -10,12 +11,18 @@ namespace org.bidib.Net.Simulation.Services;
 
 public static class FallbackVehicleTrackGenerator
 {
-    public const int DefaultVehicleCount = 10;
+    public static int DefaultVehicleCount => 10;
+
     private const ushort FirstVehicleAddress = 1;
     private const int MinRouteLength = 6;
     private const int MaxRouteLength = 12;
 
-    public static VehicleTrackConfig Generate(IEnumerable<SimulationNode> nodes, Random random = null)
+    public static VehicleTrackConfig Generate(IEnumerable<SimulationNode> nodes)
+    {
+        return GenerateMissing(nodes, [], DefaultVehicleCount, null);
+    }
+
+    public static VehicleTrackConfig Generate(IEnumerable<SimulationNode> nodes, Random random)
     {
         return GenerateMissing(nodes, [], DefaultVehicleCount, random);
     }
@@ -23,8 +30,16 @@ public static class FallbackVehicleTrackGenerator
     public static VehicleTrackConfig GenerateMissing(
         IEnumerable<SimulationNode> nodes,
         IReadOnlyCollection<ushort> existingAddresses,
-        int targetVehicleCount = DefaultVehicleCount,
-        Random random = null)
+        int targetVehicleCount)
+    {
+        return GenerateMissing(nodes, existingAddresses, targetVehicleCount, null);
+    }
+
+    public static VehicleTrackConfig GenerateMissing(
+        IEnumerable<SimulationNode> nodes,
+        IReadOnlyCollection<ushort> existingAddresses,
+        int targetVehicleCount,
+        Random random)
     {
         if (nodes == null || targetVehicleCount <= 0)
         {
@@ -44,7 +59,7 @@ public static class FallbackVehicleTrackGenerator
             return new VehicleTrackConfig { Vehicles = [] };
         }
 
-        var rng = random ?? new Random();
+        Func<int, int, int> nextInt = random != null ? random.Next : RandomNumberGenerator.GetInt32;
         var vehicles = new List<VehicleDefinition>(missingCount);
         var address = FirstVehicleAddress;
 
@@ -56,8 +71,8 @@ public static class FallbackVehicleTrackGenerator
                 continue;
             }
 
-            var routeLength = Math.Min(availablePorts.Count, rng.Next(MinRouteLength, MaxRouteLength + 1));
-            var track = SelectCyclicRoute(availablePorts, routeLength, rng);
+            var routeLength = Math.Min(availablePorts.Count, nextInt(MinRouteLength, MaxRouteLength + 1));
+            var track = SelectCyclicRoute(availablePorts, routeLength, nextInt);
             vehicles.Add(new VehicleDefinition
             {
                 Address = address,
@@ -97,14 +112,14 @@ public static class FallbackVehicleTrackGenerator
         return ports;
     }
 
-    private static TrackSegment[] SelectCyclicRoute(List<TrackSegment> availablePorts, int routeLength, Random rng)
+    private static TrackSegment[] SelectCyclicRoute(List<TrackSegment> availablePorts, int routeLength, Func<int, int, int> nextInt)
     {
         var indices = Enumerable.Range(0, availablePorts.Count).ToArray();
         var route = new TrackSegment[routeLength];
 
         for (var i = 0; i < routeLength; i++)
         {
-            var swapIndex = rng.Next(i, indices.Length);
+            var swapIndex = nextInt(i, indices.Length);
             (indices[i], indices[swapIndex]) = (indices[swapIndex], indices[i]);
             var source = availablePorts[indices[i]];
             route[i] = new TrackSegment
