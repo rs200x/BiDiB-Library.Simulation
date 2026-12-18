@@ -197,4 +197,44 @@ public class BiDiBInterfaceSimulatorTests : TestClass
             || (m.Address.GetArrayValue() == 4 && m.FeedbackNumber < 8));
         observedVehicles.Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
     }
+
+    [TestMethod]
+    public async Task Start_ShouldRegenerateFallbackRoutesOnRestart_WhenNoVehicleTracksAreLoaded()
+    {
+        // Arrange
+        using var simulator = CreateSimulator(out var messageFactory);
+        simulator.Load(CreateMultiNodeDefinition(node1BmSize: 16, node4BmSize: 8));
+
+        async Task<Dictionary<ushort, (int NodeAddress, int Port)>> RunOnceAsync()
+        {
+            var firstPortByVehicle = new ConcurrentDictionary<ushort, (int NodeAddress, int Port)>();
+            simulator.DataReceived = bytes =>
+            {
+                if (messageFactory.CreateInputMessage(bytes) is FeedbackAddressMessage msg)
+                {
+                    foreach (var decoder in msg.Addresses)
+                    {
+                        firstPortByVehicle.TryAdd(decoder.Address, (msg.Address.GetArrayValue(), msg.FeedbackNumber));
+                    }
+                }
+            };
+
+            simulator.Start();
+            EnableDccOnNodes(simulator, [1], [4]);
+
+            await WaitUntilAsync(() => firstPortByVehicle.Count == 10, TimeSpan.FromSeconds(5));
+
+            simulator.Stop();
+            return firstPortByVehicle.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+        }
+
+        // Act
+        var firstRun = await RunOnceAsync();
+        var secondRun = await RunOnceAsync();
+
+        // Assert
+        firstRun.Keys.OrderBy(k => k).Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        secondRun.Keys.OrderBy(k => k).Should().Equal(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        secondRun.Should().NotEqual(firstRun);
+    }
 }

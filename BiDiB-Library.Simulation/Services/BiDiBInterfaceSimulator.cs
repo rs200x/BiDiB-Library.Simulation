@@ -25,6 +25,7 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     private readonly Dictionary<int, SimulationNode> nodes;
     private readonly List<VehicleTrackRunner> vehicleRunners = [];
     private readonly ILogger logger;
+    private bool hasLoadedVehicleTracks;
 
     public ISignalQualitySimulator SignalQualitySimulator { get; } = new SignalQualitySimulator();
 
@@ -123,6 +124,13 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
     {
         if (vehicleTrackConfig?.Vehicles == null) { return; }
 
+        hasLoadedVehicleTracks = true;
+        AddVehicleRunners(vehicleTrackConfig);
+        logger.LogInformation("Loaded {Count} vehicle track(s)", vehicleRunners.Count);
+    }
+
+    private void AddVehicleRunners(VehicleTrackConfig vehicleTrackConfig)
+    {
         foreach (var vehicle in vehicleTrackConfig.Vehicles)
         {
             if (vehicle.Track == null || vehicle.Track.Length == 0) { continue; }
@@ -132,8 +140,16 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
             var runner = new VehicleTrackRunner(vehicle, ResolveNode, logger);
             vehicleRunners.Add(runner);
         }
+    }
 
-        logger.LogInformation("Loaded {Count} vehicle track(s)", vehicleRunners.Count);
+    private void ClearVehicleRunners()
+    {
+        foreach (var runner in vehicleRunners)
+        {
+            runner.Dispose();
+        }
+
+        vehicleRunners.Clear();
     }
 
     private void RegisterVehiclePorts(VehicleDefinition vehicle)
@@ -189,12 +205,14 @@ public sealed class BiDiBInterfaceSimulator : IBiDiBInterfaceSimulator
         Task.Factory.StartNew(ProcessInputQueue, TaskCreationOptions.LongRunning);
         Task.Factory.StartNew(ProcessOutputQueue, TaskCreationOptions.LongRunning);
 
-        if (vehicleRunners.Count == 0)
+        if (!hasLoadedVehicleTracks)
         {
+            ClearVehicleRunners();
             var fallbackTracks = FallbackVehicleTrackGenerator.Generate(nodes.Values);
             if (fallbackTracks.Vehicles.Length > 0)
             {
-                LoadVehicleTracks(fallbackTracks);
+                AddVehicleRunners(fallbackTracks);
+                logger.LogInformation("Generated {Count} fallback vehicle track(s)", vehicleRunners.Count);
             }
         }
 
