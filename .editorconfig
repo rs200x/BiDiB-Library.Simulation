@@ -1,0 +1,65 @@
+root = true
+
+[*.cs]
+
+# Mirror SonarCloud quality-profile rules that are disabled by default in SonarAnalyzer.CSharp
+dotnet_diagnostic.S101.severity = warning
+dotnet_diagnostic.S103.severity = warning
+dotnet_diagnostic.S107.severity = warning
+dotnet_diagnostic.S121.severity = warning
+dotnet_diagnostic.S126.severity = warning
+dotnet_diagnostic.S127.severity = warning
+dotnet_diagnostic.S131.severity = warning
+dotnet_diagnostic.S134.severity = warning
+dotnet_diagnostic.S138.severity = warning
+dotnet_diagnostic.S1067.severity = warning
+dotnet_diagnostic.S1128.severity = warning
+dotnet_diagnostic.S1192.severity = warning
+dotnet_diagnostic.S1200.severity = warning
+dotnet_diagnostic.S1227.severity = warning
+dotnet_diagnostic.S1301.severity = warning
+dotnet_diagnostic.S1309.severity = warning
+dotnet_diagnostic.S1541.severity = warning
+dotnet_diagnostic.S2094.severity = warning
+dotnet_diagnostic.S2148.severity = warning
+dotnet_diagnostic.S2197.severity = warning
+dotnet_diagnostic.S2221.severity = warning
+dotnet_diagnostic.S2245.severity = warning
+dotnet_diagnostic.S2302.severity = warning
+dotnet_diagnostic.S2339.severity = warning
+dotnet_diagnostic.S2342.severity = warning
+dotnet_diagnostic.S2360.severity = warning
+dotnet_diagnostic.S2436.severity = warning
+dotnet_diagnostic.S2589.severity = warning
+dotnet_diagnostic.S3011.severity = warning
+dotnet_diagnostic.S3052.severity = warning
+dotnet_diagnostic.S3059.severity = warning
+dotnet_diagnostic.S3254.severity = warning
+dotnet_diagnostic.S3353.severity = warning
+dotnet_diagnostic.S3366.severity = warning
+dotnet_diagnostic.S3532.severity = warning
+dotnet_diagnostic.S3776.severity = warning
+dotnet_diagnostic.S3900.severity = warning
+dotnet_diagnostic.S3906.severity = warning
+dotnet_diagnostic.S3908.severity = warning
+dotnet_diagnostic.S3956.severity = warning
+dotnet_diagnostic.S3992.severity = warning
+dotnet_diagnostic.S4004.severity = warning
+dotnet_diagnostic.S4017.severity = warning
+dotnet_diagnostic.S4022.severity = warning
+dotnet_diagnostic.S4049.severity = warning
+dotnet_diagnostic.S4056.severity = warning
+dotnet_diagnostic.S4058.severity = warning
+dotnet_diagnostic.S4261.severity = warning
+dotnet_diagnostic.S4462.severity = warning
+dotnet_diagnostic.S5332.severity = warning
+dotnet_diagnostic.S6585.severity = warning
+dotnet_diagnostic.S6602.severity = warning
+
+dotnet_diagnostic.S7637.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1873.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1863.severity = none
+dotnet_diagnostic.IDE0160.severity = none

@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- Match SonarCloud pipeline behavior: surface Sonar rules as warnings without failing TreatWarningsAsErrors on pre-existing debt -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);S101;S103;S107;S121;S126;S127;S131;S134;S138;S1067;S1128;S1192;S1200;S1227;S1301;S1309;S1541;S2094;S2148;S2197;S2221;S2245;S2302;S2339;S2342;S2360;S2436;S2589;S3011;S3052;S3059;S3254;S3353;S3366;S3532;S3776;S3900;S3906;S3908;S3956;S3992;S4004;S4017;S4022;S4049;S4056;S4058;S4261;S4462;S5332;S6585;S6602</WarningsNotAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same analyzer and thresholds the SonarCloud pipeline task injects, so warnings show up in local builds -->
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.35.0.4138" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" Visible="false" />
+  </ItemGroup>
+</Project>

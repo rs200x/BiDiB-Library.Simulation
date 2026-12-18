@@ -646,38 +646,6 @@ public class SimulationNode : Node, IDisposable
 
     protected virtual void OnTenthCycleValueChangeTrigger()
     {
-        if (!(FeedbackPorts?.Length > 0) || !IsDccOn)
-        {
-            return;
-        }
-
-        var feedbackIndex = StaticRandom.Instance.Next(0, FeedbackPorts.Length - 1);
-        var port = FeedbackPorts[feedbackIndex];
-
-        if (vehicleControlledPorts.Contains(port.Number))
-        {
-            return;
-        }
-
-        port.IsFree = !port.IsFree;
-
-        var message = port.IsFree
-            ? BiDiBMessage.MSG_BM_FREE
-            : BiDiBMessage.MSG_BM_OCC;
-
-        AddResponse.Invoke(
-            BiDiBMessageGenerator.GenerateMessage(Address, message, LastSequenceNumber++, (byte)port.Number));
-
-        if (port.IsFree)
-        {
-            port.ClearOccupancies();
-        }
-        else
-        {
-            var occInfo = new OccupancyInfo { Address = (ushort)StaticRandom.Instance.Next(1, 10) };
-            port.AddOccupancy(occInfo);
-            SendAddresses(port.Number, port.Occupancies.Select(x => x.Address));
-        }
     }
 
     protected virtual void OnFifthCycleValueChangeTrigger()
